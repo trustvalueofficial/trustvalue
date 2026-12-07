@@ -33,6 +33,8 @@ export const API_CONFIG = {
       sectors: `${CMS_BASE_URL}/api/v1/sectors`,
       providers: `${CMS_BASE_URL}/api/v1/providers`,
       offerings: `${CMS_BASE_URL}/api/v1/offerings`,
+      staticHome: `${CMS_BASE_URL}/api/v1/static/home`,
+      staticBlog: `${CMS_BASE_URL}/api/v1/static/blog`,
     },
     timeouts: {
       defaultMs: 4000,

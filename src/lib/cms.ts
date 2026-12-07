@@ -649,6 +649,32 @@ const loadHomePage = memo((): HomePageContent => {
 
 export const getHomePageContent = (): HomePageContent => loadHomePage();
 
+/**
+ * Strapi-style path: homepage copy is loaded from the headless CMS HTTP API (ISR in production).
+ * Local `content/static/home.json` is not read on the storefront when the CMS responds successfully.
+ */
+export async function fetchHomePageContent(): Promise<HomePageContent> {
+  const isProd = process.env.NODE_ENV === "production";
+  try {
+    const res = await fetch(API_CONFIG.cms.endpoints.staticHome, {
+      cache: isProd ? undefined : "no-store",
+      next: isProd
+        ? { revalidate: API_CONFIG.cms.revalidateSeconds, tags: ["static", "home"] }
+        : undefined,
+      signal: AbortSignal.timeout(API_CONFIG.cms.timeouts.defaultMs),
+    });
+    if (res.ok) {
+      const json = (await res.json()) as { data?: Partial<HomePageContent> };
+      if (json.data) {
+        return { ...DEFAULT_HOME_PAGE, ...json.data };
+      }
+    }
+  } catch {
+    // CMS offline or timeout
+  }
+  return { ...DEFAULT_HOME_PAGE };
+}
+
 /* ---------------------------------- Static Pages (Blog Page) ---------------------------------- */
 
 export interface BlogPageContent {
