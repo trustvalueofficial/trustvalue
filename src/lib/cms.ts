@@ -208,9 +208,11 @@ const loadBlogs = memo((): BlogArticle[] => {
 
 function normalizeArticle(article: any): BlogArticle {
   if (!article) return article;
+  const meta = article.metadata && typeof article.metadata === "object" ? article.metadata : {};
+  const rawFaqs = article.faqData ?? meta.faqData;
   // Normalize FAQ format if CMS or bulk import passed { q, a } instead of { question, answer }
-  const faqData = Array.isArray(article.faqData)
-    ? article.faqData
+  const faqData = Array.isArray(rawFaqs)
+    ? rawFaqs
         .map((f: any) => ({
           question: f.question || f.q || "",
           answer: f.answer || f.a || "",
@@ -218,11 +220,14 @@ function normalizeArticle(article: any): BlogArticle {
         .filter((f: any) => f.question || f.answer)
     : [];
 
-  const authors = getAuthors(article);
+  const mergedAuthors = article.authors ?? meta.authors;
+  const rawAuthor = article.author ?? article.authorName ?? "";
+  const authors = getAuthors({ ...article, authors: mergedAuthors, author: rawAuthor });
   const bodyText = article.body || article.content || "";
 
-  const relatedSlugs = Array.isArray(article.relatedSlugs)
-    ? article.relatedSlugs
+  const rawRelated = article.relatedSlugs ?? meta.relatedSlugs;
+  const relatedSlugs = Array.isArray(rawRelated)
+    ? rawRelated
     : typeof article.related_articles === "string" && article.related_articles.trim()
     ? article.related_articles.split(",").map((s: string) => s.trim()).filter(Boolean)
     : typeof article.relatedArticles === "string" && article.relatedArticles.trim()
@@ -231,15 +236,18 @@ function normalizeArticle(article: any): BlogArticle {
 
   return {
     ...article,
+    sector: article.sector || meta.sectorRaw || article.sectorSlug || "general",
+    readTime: article.readTime || "5 min read",
+    status: article.status || "published",
     body: bodyText,
     content: bodyText,
-    author: authors[0] || (article.author !== undefined ? article.author : ""),
+    author: authors[0] || rawAuthor,
     authors,
     summary: article.summary ?? "",
-    directAnswer: article.directAnswer !== undefined ? article.directAnswer : (article.direct_answer ?? ""),
-    featuredImage: article.featuredImage !== undefined ? article.featuredImage : (article.featured_image ?? ""),
-    categoryName: article.categoryName !== undefined ? article.categoryName : (article.category_name ?? ""),
-    categorySlug: article.categorySlug !== undefined ? article.categorySlug : (article.category_slug ?? ""),
+    directAnswer: article.directAnswer ?? meta.directAnswer ?? article.direct_answer ?? "",
+    featuredImage: article.featuredImage ?? meta.featuredImage ?? article.featured_image ?? "",
+    categoryName: article.categoryName ?? meta.categoryName ?? article.category_name ?? "",
+    categorySlug: article.categorySlug ?? article.category_slug ?? "",
     relatedSlugs,
     faqData,
   };
@@ -277,38 +285,35 @@ export async function getBlogs(params?: {
   page?: number;
   limit?: number;
 }): Promise<BlogArticle[]> {
-  // In development, load from local storage first for 0ms latency sync with CMS edits
-  if (process.env.NODE_ENV !== "production" && !params?.page) {
-    let list = loadBlogs().filter((b) => b.status === "published");
-    if (params?.sector) {
-      list = list.filter((b) => b.sector?.toLowerCase() === params.sector?.toLowerCase());
-    }
-    return list.map(normalizeArticle);
-  }
-
   try {
-    const query = new URLSearchParams({ status: "published" });
-    if (params?.sector) query.set("sector", params.sector);
+    const query = new URLSearchParams({ limit: String(params?.limit ?? 200) });
+    if (params?.sector) query.set("sectorSlug", params.sector);
     if (params?.page) query.set("page", String(params.page));
-    if (params?.limit) query.set("limit", String(params.limit));
 
-    const res = await fetch(`${API_CONFIG.cms.endpoints.blogs}?${query.toString()}`, {
+    const res = await fetch(`${API_CONFIG.backend.endpoints.publicBlogs}?${query.toString()}`, {
       cache: process.env.NODE_ENV !== "production" ? "no-store" : undefined,
-      next: process.env.NODE_ENV === "production" ? { revalidate: API_CONFIG.cms.revalidateSeconds, tags: ["blogs"] } : undefined,
+      next:
+        process.env.NODE_ENV === "production"
+          ? { revalidate: API_CONFIG.cms.revalidateSeconds, tags: ["blogs"] }
+          : undefined,
       signal: AbortSignal.timeout(API_CONFIG.cms.timeouts.defaultMs),
     });
 
     if (res.ok) {
       const json = await res.json();
-      if (Array.isArray(json.data) && json.data.length > 0) {
+      if (Array.isArray(json.data)) {
         return json.data.map(normalizeArticle);
       }
     }
   } catch {
-    // CMS API unreachable or timeout — seamless fallback to local high-scale partition storage
+    // Backend API unreachable — fallback to local JSON store
   }
 
-  return loadBlogs().filter((b) => b.status === "published").map(normalizeArticle);
+  let list = loadBlogs().filter((b) => b.status === "published");
+  if (params?.sector) {
+    list = list.filter((b) => b.sector?.toLowerCase() === params.sector?.toLowerCase());
+  }
+  return list.map(normalizeArticle);
 }
 
 export interface BlogCategory {
@@ -390,16 +395,13 @@ export function getBlogCategory(slug: string): BlogCategory | undefined {
 }
 
 export async function getBlog(slug: string): Promise<BlogArticle | undefined> {
-  // Direct partition lookup on local filesystem for instant hot-reload sync in development
-  const local = getBlogFromLocal(slug);
-  if (local && (process.env.NODE_ENV !== "production" || !API_CONFIG.cms.baseUrl)) {
-    return local;
-  }
-
   try {
-    const res = await fetch(API_CONFIG.cms.endpoints.blogBySlug(slug), {
+    const res = await fetch(API_CONFIG.backend.endpoints.publicBlogBySlug(slug), {
       cache: process.env.NODE_ENV !== "production" ? "no-store" : undefined,
-      next: process.env.NODE_ENV === "production" ? { revalidate: API_CONFIG.cms.revalidateSeconds, tags: ["blogs", `blog-${slug}`] } : undefined,
+      next:
+        process.env.NODE_ENV === "production"
+          ? { revalidate: API_CONFIG.cms.revalidateSeconds, tags: ["blogs", `blog-${slug}`] }
+          : undefined,
       signal: AbortSignal.timeout(API_CONFIG.cms.timeouts.defaultMs),
     });
 
@@ -408,12 +410,14 @@ export async function getBlog(slug: string): Promise<BlogArticle | undefined> {
       if (json.data) {
         return normalizeArticle(json.data);
       }
+    } else if (res.status === 404) {
+      return undefined;
     }
   } catch {
-    // CMS API unreachable or timeout — seamless fallback to local high-scale partition storage
+    // Backend API unreachable — fallback to local partition storage
   }
 
-  return local || getBlogFromLocal(slug);
+  return getBlogFromLocal(slug);
 }
 
 /* ----------------------------------- helpers ----------------------------------- */
