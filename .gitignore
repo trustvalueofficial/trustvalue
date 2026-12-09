@@ -60,6 +60,7 @@ next-env.d.ts
 
 # cms 
 /cms/
+/backend/
 /header.html
 /sectordone.html
 /compare.md
