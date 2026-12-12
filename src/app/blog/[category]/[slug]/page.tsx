@@ -57,6 +57,7 @@ const FALLBACK_ARTICLES: Record<string, BlogArticle> = {
 type Props = { params: Promise<{ category: string; slug: string }> };
 
 export const dynamicParams = true;
+export const revalidate = 60;
 
 export const generateStaticParams = async () => {
   const dynamicBlogs = await getBlogs();
