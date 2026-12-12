@@ -22,7 +22,21 @@ export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ||
   (isProduction ? "https://trustvalue.ai" : "http://localhost:3000");
 
+export const BACKEND_BASE_URL =
+  process.env.BACKEND_API_URL ||
+  process.env.TRUSTVALUE_API_URL ||
+  process.env.NEXT_PUBLIC_BACKEND_URL ||
+  "http://127.0.0.1:8080";
+
 export const API_CONFIG = {
+  backend: {
+    baseUrl: BACKEND_BASE_URL,
+    endpoints: {
+      publicBlogs: `${BACKEND_BASE_URL}/api/v1/public/blogs`,
+      publicBlogBySlug: (slug: string) =>
+        `${BACKEND_BASE_URL}/api/v1/public/blogs/${encodeURIComponent(slug)}`,
+    },
+  },
   cms: {
     baseUrl: CMS_BASE_URL,
     endpoints: {
@@ -35,7 +49,7 @@ export const API_CONFIG = {
       offerings: `${CMS_BASE_URL}/api/v1/offerings`,
     },
     timeouts: {
-      defaultMs: 4000,
+      defaultMs: 8000,
       bulkMs: 30000,
     },
     revalidateSeconds: 60,

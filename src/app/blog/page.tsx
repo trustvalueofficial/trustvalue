@@ -4,6 +4,8 @@ import { meta } from "@/lib/seo";
 import { getBlogs, getBlogCategories, getBlogPageContent } from "@/lib/cms";
 import { BlogListingClient } from "./BlogListingClient";
 
+export const revalidate = 60;
+
 export async function generateMetadata(): Promise<Metadata> {
   const content = getBlogPageContent();
   return meta(
