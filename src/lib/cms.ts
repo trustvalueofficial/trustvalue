@@ -185,27 +185,6 @@ export interface BlogArticle {
 import { getAuthors, DEFAULT_EDITORIAL_ANALYSTS } from "./blog-utils";
 export { getAuthors, DEFAULT_EDITORIAL_ANALYSTS };
 
-const loadBlogs = memo((): BlogArticle[] => {
-  // Try manifest.json first for high-scale performance (10K+ articles)
-  const manifestPath = path.join(ROOT, "blogs", "manifest.json");
-  if (fs.existsSync(manifestPath)) {
-    try {
-      return JSON.parse(fs.readFileSync(manifestPath, "utf8")) as BlogArticle[];
-    } catch {
-      // fallback
-    }
-  }
-
-  // Fallback to monolithic articles.json
-  const full = path.join(ROOT, "blogs", "articles.json");
-  if (!fs.existsSync(full)) return [];
-  try {
-    return JSON.parse(fs.readFileSync(full, "utf8")) as BlogArticle[];
-  } catch {
-    return [];
-  }
-});
-
 function normalizeArticle(article: any): BlogArticle {
   if (!article) return article;
   const meta = article.metadata && typeof article.metadata === "object" ? article.metadata : {};
@@ -253,33 +232,6 @@ function normalizeArticle(article: any): BlogArticle {
   };
 }
 
-export function getBlogFromLocal(slug: string): BlogArticle | undefined {
-  // 1. O(1) Fast path: Direct single-file lookup in content/blogs/posts/{slug}.json
-  const postFile = path.join(ROOT, "blogs", "posts", `${slug}.json`);
-  if (fs.existsSync(postFile)) {
-    try {
-      const raw = fs.readFileSync(postFile, "utf8");
-      return normalizeArticle(JSON.parse(raw));
-    } catch (e) {
-      console.error(`Failed to read post file ${postFile}:`, e);
-    }
-  }
-
-  // 2. Check articles.json for full post if not in posts/
-  const articlesFile = path.join(ROOT, "blogs", "articles.json");
-  if (fs.existsSync(articlesFile)) {
-    try {
-      const articles: any[] = JSON.parse(fs.readFileSync(articlesFile, "utf8"));
-      const found = articles.find((b) => b.slug === slug);
-      if (found) return normalizeArticle(found);
-    } catch {}
-  }
-
-  // 3. Fallback to full loadBlogs array
-  const fromList = loadBlogs().find((b) => b.slug === slug);
-  return fromList ? normalizeArticle(fromList) : undefined;
-}
-
 export async function getBlogs(params?: {
   sector?: string;
   page?: number;
@@ -291,11 +243,7 @@ export async function getBlogs(params?: {
     if (params?.page) query.set("page", String(params.page));
 
     const res = await fetch(`${API_CONFIG.backend.endpoints.publicBlogs}?${query.toString()}`, {
-      cache: process.env.NODE_ENV !== "production" ? "no-store" : undefined,
-      next:
-        process.env.NODE_ENV === "production"
-          ? { revalidate: API_CONFIG.cms.revalidateSeconds, tags: ["blogs"] }
-          : undefined,
+      cache: "no-store",
       signal: AbortSignal.timeout(API_CONFIG.cms.timeouts.defaultMs),
     });
 
@@ -306,14 +254,10 @@ export async function getBlogs(params?: {
       }
     }
   } catch {
-    // Backend API unreachable — fallback to local JSON store
+    // Backend API unreachable — return empty list instead of stale hardcoded JSON
   }
 
-  let list = loadBlogs().filter((b) => b.status === "published");
-  if (params?.sector) {
-    list = list.filter((b) => b.sector?.toLowerCase() === params.sector?.toLowerCase());
-  }
-  return list.map(normalizeArticle);
+  return [];
 }
 
 export interface BlogCategory {
@@ -330,35 +274,48 @@ export interface BlogCategory {
   updatedAt?: string;
 }
 
-export function getBlogCategories(): BlogCategory[] {
+export async function getBlogCategories(): Promise<BlogCategory[]> {
   const sectors = getSectors();
-  const blogs = loadBlogs().filter((b) => b.status === "published");
+  let apiCategories: BlogCategory[] = [];
 
-  let saved: BlogCategory[] = [];
-  const catFile = path.join(ROOT, "blogs", "categories.json");
-  if (fs.existsSync(catFile)) {
-    try {
-      saved = JSON.parse(fs.readFileSync(catFile, "utf8"));
-    } catch {}
+  try {
+    const res = await fetch(API_CONFIG.backend.endpoints.publicBlogCategories, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(API_CONFIG.cms.timeouts.defaultMs),
+    });
+    if (res.ok) {
+      const json = await res.json();
+      if (Array.isArray(json.data)) {
+        apiCategories = json.data.map((c: any) => ({
+          id: c.id || c.slug,
+          slug: c.slug,
+          name: c.name,
+          sectorSlug: c.sector_slug ?? c.sectorSlug ?? undefined,
+          description: c.description ?? "",
+          heroTitle: c.hero_title ?? c.heroTitle ?? "",
+          badge: c.badge ?? "",
+          seoTitle: c.seo_title ?? c.seoTitle ?? "",
+          seoDescription: c.seo_description ?? c.seoDescription ?? "",
+          updatedAt: c.updated_at ?? c.updatedAt,
+        }));
+      }
+    }
+  } catch {
+    // Fallback cleanly to sector metadata when blog-categories endpoint is unavailable
   }
 
   const map = new Map<string, BlogCategory>();
-  for (const c of saved) {
+  for (const c of apiCategories) {
     map.set(c.slug, c);
   }
 
   const result: BlogCategory[] = [];
   for (const s of sectors) {
     const existing = map.get(s.slug);
-    const count = blogs.filter(
-      (b) => b.sector?.toLowerCase() === s.slug.toLowerCase() || b.categorySlug?.toLowerCase() === s.slug.toLowerCase()
-    ).length;
-
     if (existing) {
       result.push({
         ...existing,
         sectorSlug: s.slug,
-        articleCount: count,
       });
       map.delete(s.slug);
     } else {
@@ -372,36 +329,26 @@ export function getBlogCategories(): BlogCategory[] {
         badge: "Regulatory Silo",
         seoTitle: `${s.name} Research & Consumer Guides | TrustValue`,
         seoDescription: `In-depth consumer research, statutory circulars, and regulatory audits across the ${s.name} sector.`,
-        articleCount: count,
       });
     }
   }
 
   for (const extra of map.values()) {
-    const count = blogs.filter(
-      (b) => b.categorySlug?.toLowerCase() === extra.slug.toLowerCase() || b.sector?.toLowerCase() === extra.slug.toLowerCase()
-    ).length;
-    result.push({
-      ...extra,
-      articleCount: count,
-    });
+    result.push(extra);
   }
 
   return result;
 }
 
-export function getBlogCategory(slug: string): BlogCategory | undefined {
-  return getBlogCategories().find((c) => c.slug === slug);
+export async function getBlogCategory(slug: string): Promise<BlogCategory | undefined> {
+  const categories = await getBlogCategories();
+  return categories.find((c) => c.slug === slug);
 }
 
 export async function getBlog(slug: string): Promise<BlogArticle | undefined> {
   try {
     const res = await fetch(API_CONFIG.backend.endpoints.publicBlogBySlug(slug), {
-      cache: process.env.NODE_ENV !== "production" ? "no-store" : undefined,
-      next:
-        process.env.NODE_ENV === "production"
-          ? { revalidate: API_CONFIG.cms.revalidateSeconds, tags: ["blogs", `blog-${slug}`] }
-          : undefined,
+      cache: "no-store",
       signal: AbortSignal.timeout(API_CONFIG.cms.timeouts.defaultMs),
     });
 
@@ -410,14 +357,12 @@ export async function getBlog(slug: string): Promise<BlogArticle | undefined> {
       if (json.data) {
         return normalizeArticle(json.data);
       }
-    } else if (res.status === 404) {
-      return undefined;
     }
   } catch {
-    // Backend API unreachable — fallback to local partition storage
+    // Backend API unreachable
   }
 
-  return getBlogFromLocal(slug);
+  return undefined;
 }
 
 /* ----------------------------------- helpers ----------------------------------- */

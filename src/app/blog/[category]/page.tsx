@@ -10,16 +10,11 @@ interface Props {
 }
 
 export const dynamicParams = true;
-export const revalidate = 60;
-
-export async function generateStaticParams() {
-  const categories = getBlogCategories();
-  return categories.map((c) => ({ category: c.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { category: catParam } = await params;
-  const category = getBlogCategory(catParam);
+  const category = await getBlogCategory(catParam);
 
   if (!category) {
     const sector = getSector(catParam);
@@ -52,7 +47,7 @@ export default async function BlogCategoryPage({ params }: Props) {
   }
 
   // 2. Resolve category or fallback to sector
-  let category = getBlogCategory(catParam);
+  let category = await getBlogCategory(catParam);
 
   if (!category) {
     const sector = getSector(catParam);
@@ -79,7 +74,7 @@ export default async function BlogCategoryPage({ params }: Props) {
       a.categorySlug?.toLowerCase() === catParam.toLowerCase()
   );
 
-  const allCategories = getBlogCategories();
+  const allCategories = await getBlogCategories();
 
   return (
     <BlogCategoryView

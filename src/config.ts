@@ -35,6 +35,7 @@ export const API_CONFIG = {
       publicBlogs: `${BACKEND_BASE_URL}/api/v1/public/blogs`,
       publicBlogBySlug: (slug: string) =>
         `${BACKEND_BASE_URL}/api/v1/public/blogs/${encodeURIComponent(slug)}`,
+      publicBlogCategories: `${BACKEND_BASE_URL}/api/v1/public/blog-categories`,
     },
   },
   cms: {
