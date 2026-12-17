@@ -1,26 +1,17 @@
 import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
+import {
+  ACCOUNTS_COOKIE,
+  decodeSignedToken,
+  encodeSignedToken,
+  getVerifiedSessionUser,
+  OTP_COOKIE,
+  USER_SESSION_COOKIE,
+  type AuthChannel,
+  type OtpTokenPayload,
+  type StoredAccount,
+} from "@/lib/otpSession";
 
-type AuthChannel = "mobile" | "email";
-
-interface OtpTokenPayload {
-  channel: AuthChannel;
-  identifier: string;
-  otpHash: string;
-  mode: "login" | "signup";
-  name?: string;
-  exp: number;
-}
-
-interface StoredAccount {
-  id: string;
-  name: string;
-  phone?: string;
-  email?: string;
-}
-
-const OTP_COOKIE = "tv_otp_session";
-const ACCOUNTS_COOKIE = "tv_known_accounts";
 const OTP_TTL_MS = 5 * 60 * 1000;
 
 // Seeded returning account so testers can experience the "account exists -> Login" path immediately
@@ -33,34 +24,9 @@ const SEEDED_ACCOUNTS: StoredAccount[] = [
   },
 ];
 
-function getSigningSecret(): string {
-  return process.env.AUTH_OTP_SECRET || process.env.REVALIDATION_SECRET || "trustvalue_otp_dev_secret_2026";
-}
-
-function signData(payload: string): string {
-  return crypto.createHmac("sha256", getSigningSecret()).update(payload).digest("base64url");
-}
-
-function encodeSignedToken<T>(data: T): string {
-  const json = Buffer.from(JSON.stringify(data), "utf8").toString("base64url");
-  return `${json}.${signData(json)}`;
-}
-
-function decodeSignedToken<T>(token: string | undefined): T | null {
-  if (!token || !token.includes(".")) return null;
-  const [json, sig] = token.split(".");
-  if (!json || !sig) return null;
-  const expected = signData(json);
-  const sigBuf = Buffer.from(sig);
-  const expBuf = Buffer.from(expected);
-  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
-    return null;
-  }
-  try {
-    return JSON.parse(Buffer.from(json, "base64url").toString("utf8")) as T;
-  } catch {
-    return null;
-  }
+export async function GET(req: NextRequest) {
+  const user = getVerifiedSessionUser(req);
+  return NextResponse.json({ ok: true, user });
 }
 
 function normalizeIdentifier(channel: AuthChannel, raw: string): string {
@@ -84,7 +50,8 @@ function validateIdentifier(channel: AuthChannel, clean: string): string | null 
 }
 
 function hashOtp(identifier: string, otp: string): string {
-  return crypto.createHmac("sha256", getSigningSecret()).update(`${identifier}:${otp}`).digest("hex");
+  const secret = process.env.AUTH_OTP_SECRET || process.env.REVALIDATION_SECRET || "trustvalue_otp_dev_secret_2026";
+  return crypto.createHmac("sha256", secret).update(`${identifier}:${otp}`).digest("hex");
 }
 
 function readKnownAccounts(req: NextRequest): StoredAccount[] {
@@ -100,10 +67,71 @@ function findAccount(accounts: StoredAccount[], channel: AuthChannel, clean: str
   );
 }
 
+function createSessionResponse(
+  req: NextRequest,
+  user: StoredAccount,
+  existing: StoredAccount | undefined
+) {
+  const res = NextResponse.json({
+    ok: true,
+    mode: existing ? "login" : "signup",
+    user,
+  });
+
+  res.cookies.delete(OTP_COOKIE);
+  res.cookies.set(USER_SESSION_COOKIE, encodeSignedToken(user), {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 30,
+  });
+
+  if (!existing) {
+    const storedList = decodeSignedToken<StoredAccount[]>(req.cookies.get(ACCOUNTS_COOKIE)?.value) || [];
+    const updatedList = [...storedList.slice(-19), user];
+    res.cookies.set(ACCOUNTS_COOKIE, encodeSignedToken(updatedList), {
+      httpOnly: true,
+      sameSite: "lax",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 365,
+    });
+  }
+
+  return res;
+}
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const action = body?.action as "check" | "send" | "verify";
+    const action = body?.action as "check" | "send" | "verify" | "logout" | "quick-signin";
+
+    if (action === "logout") {
+      const res = NextResponse.json({ ok: true });
+      res.cookies.delete(USER_SESSION_COOKIE);
+      res.cookies.delete(OTP_COOKIE);
+      return res;
+    }
+
+    if (action === "quick-signin") {
+      const cleanName = String(body?.name || "").trim();
+      const cleanEmail = normalizeIdentifier("email", String(body?.email || ""));
+      if (cleanName.length < 2) {
+        return NextResponse.json({ ok: false, error: "Enter your name (at least 2 characters)." }, { status: 400 });
+      }
+      const emailErr = validateIdentifier("email", cleanEmail);
+      if (emailErr) {
+        return NextResponse.json({ ok: false, error: emailErr }, { status: 400 });
+      }
+      const accounts = readKnownAccounts(req);
+      const existing = findAccount(accounts, "email", cleanEmail);
+      const user: StoredAccount = {
+        id: existing?.id || `usr_${Date.now()}`,
+        name: cleanName,
+        email: cleanEmail,
+      };
+      return createSessionResponse(req, user, existing);
+    }
+
     const channel: AuthChannel = body?.channel === "email" ? "email" : "mobile";
     const clean = normalizeIdentifier(channel, String(body?.identifier || ""));
 
@@ -208,26 +236,7 @@ export async function POST(req: NextRequest) {
         ...(channel === "mobile" ? { phone: clean } : { email: clean }),
       };
 
-      const res = NextResponse.json({
-        ok: true,
-        mode: existing ? "login" : "signup",
-        user,
-      });
-
-      res.cookies.delete(OTP_COOKIE);
-
-      if (!existing) {
-        const storedList = decodeSignedToken<StoredAccount[]>(req.cookies.get(ACCOUNTS_COOKIE)?.value) || [];
-        const updatedList = [...storedList.slice(-19), user];
-        res.cookies.set(ACCOUNTS_COOKIE, encodeSignedToken(updatedList), {
-          httpOnly: true,
-          sameSite: "lax",
-          path: "/",
-          maxAge: 60 * 60 * 24 * 365,
-        });
-      }
-
-      return res;
+      return createSessionResponse(req, user, existing);
     }
 
     return NextResponse.json({ ok: false, error: "Unsupported action." }, { status: 400 });

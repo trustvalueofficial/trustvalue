@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getCity, getOfferingsInCategory } from "@/lib/cms";
 import { paths } from "@/lib/routing";
 import { AttributeTable, FaqList, ListSection, OfferingHeader, ReviewList, Section, SourceList } from "../sections";
+import { TrustScoreWidget } from "@/components/trustscorecomponent";
 import type { TemplateProps } from "./types";
 
 /** Facilities tied to an address: hospitals, schools, restaurants, branches. */
@@ -20,6 +21,13 @@ export function PlacePage({ sector, offering, variant, category, attrs, values }
       {attrs.filter((a) => a.type === "list").map((a) => <ListSection key={a.key} title={a.label} items={values[a.key]} />)}
       <AttributeTable title="Details and timings" attrs={attrs.filter((a) => a.type !== "list")} values={values} />
       <ReviewList reviews={offering.reviews} enabled={sector.features.reviews} />
+      <TrustScoreWidget
+        entitySlug={offering.slug}
+        entityName={offering.name}
+        entityLevel="PRODUCT"
+        industry={sector.slug}
+        title={`Rate & Review ${offering.name}`}
+      />
       <FaqList faqs={offering.faqs} />
       {nearby.length > 0 && (
         <Section title="Nearby">

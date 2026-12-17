@@ -71,7 +71,7 @@ export function SignInMascotStage() {
 
         <span className="hidden lg:inline-flex items-center gap-1.5 text-xs font-medium" style={{ color: "#9FB0D0" }}>
           <ShieldCheck size={14} style={{ color: "#FFAA00" }} />
-          OTP-Secured Access
+          Quick Verified Access
         </span>
       </motion.div>
 
@@ -161,10 +161,10 @@ export function SignInMascotStage() {
           className="text-lg lg:text-xl xl:text-[22px] font-extrabold tracking-tight leading-snug max-w-[34ch]"
           style={{ color: "#FFFFFF" }}
         >
-          One OTP. Verified reviews. Zero paid influence.
+          One account. Verified reviews. Zero paid influence.
         </p>
         <p className="text-xs lg:text-sm leading-relaxed max-w-[44ch]" style={{ color: "#94A3C0" }}>
-          Every review on TrustValue comes from a real, OTP-verified person.
+          Every review on TrustValue is attributed to a real person.
         </p>
       </motion.div>
     </aside>
