@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { readStoredUser } from "@/lib/clientSession";
 import { SignInPromptModal, type PromptUser } from "./SignInPromptModal";
 
 export interface TrustScoreDriver {
@@ -78,12 +79,7 @@ export function TrustScoreWidget({
 
   useEffect(() => {
     const syncUser = () => {
-      try {
-        const raw = localStorage.getItem("tv-user");
-        setSignedInUser(raw ? (JSON.parse(raw) as PromptUser) : null);
-      } catch {
-        setSignedInUser(null);
-      }
+      setSignedInUser(readStoredUser<PromptUser>());
     };
     syncUser();
     window.addEventListener("tv-user-updated", syncUser);

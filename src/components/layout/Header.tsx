@@ -7,6 +7,7 @@ import { getAllIndustries } from "@/lib/data/industryData";
 import { paths } from "@/lib/routing";
 import { GLOSSARY, ARTICLES, QUESTIONS, TYPES } from "@/lib/prototypeData";
 import { pausePageScroll, resumePageScroll } from "@/components/providers/SmoothScrollProvider";
+import { readStoredUser, saveStoredUser } from "@/lib/clientSession";
 
 /** Header "Products & Plans" is hidden for the current phase. Markup is kept so it can be restored. */
 const SHOW_HEADER_PRODUCTS = false;
@@ -183,10 +184,7 @@ export default function Header() {
 
   useEffect(() => {
     const syncUser = () => {
-      try {
-        const raw = localStorage.getItem("tv-user");
-        setUser(raw ? JSON.parse(raw) : null);
-      } catch {}
+      setUser(readStoredUser());
     };
     syncUser();
     window.addEventListener("tv-user-updated", syncUser);
@@ -425,10 +423,7 @@ export default function Header() {
         setSignInError(json?.error || "Could not sign in. Please try again.");
         return;
       }
-      try {
-        localStorage.setItem("tv-user", JSON.stringify(json.user));
-        window.dispatchEvent(new Event("tv-user-updated"));
-      } catch {}
+      saveStoredUser(json.user);
       setUser(json.user);
       setSignInOpen(false);
     } catch {

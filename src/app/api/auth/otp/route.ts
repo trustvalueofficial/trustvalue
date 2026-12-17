@@ -6,6 +6,8 @@ import {
   encodeSignedToken,
   getVerifiedSessionUser,
   OTP_COOKIE,
+  SESSION_TTL_MS,
+  SESSION_TTL_SECONDS,
   USER_SESSION_COOKIE,
   type AuthChannel,
   type OtpTokenPayload,
@@ -72,18 +74,23 @@ function createSessionResponse(
   user: StoredAccount,
   existing: StoredAccount | undefined
 ) {
+  const sessionUser: StoredAccount = {
+    ...user,
+    expiresAt: Date.now() + SESSION_TTL_MS,
+  };
+
   const res = NextResponse.json({
     ok: true,
     mode: existing ? "login" : "signup",
-    user,
+    user: sessionUser,
   });
 
   res.cookies.delete(OTP_COOKIE);
-  res.cookies.set(USER_SESSION_COOKIE, encodeSignedToken(user), {
+  res.cookies.set(USER_SESSION_COOKIE, encodeSignedToken(sessionUser), {
     httpOnly: true,
     sameSite: "lax",
     path: "/",
-    maxAge: 60 * 60 * 24 * 30,
+    maxAge: SESSION_TTL_SECONDS,
   });
 
   if (!existing) {
