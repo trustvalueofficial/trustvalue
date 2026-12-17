@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Check, CheckCircle2, RefreshCw, Star } from "lucide-react";
+import { clearStoredUser, readStoredUser, saveStoredUser } from "@/lib/clientSession";
 import { paths } from "@/lib/routing";
 
 type AuthMode = "login" | "signup";
@@ -31,12 +32,7 @@ export function SignInAuthPanel() {
   const [done, setDone] = useState(false);
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem("tv-user");
-      if (raw) {
-        setExistingSession(JSON.parse(raw));
-      }
-    } catch {}
+    setExistingSession(readStoredUser<SignedInUser>());
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -77,10 +73,7 @@ export function SignInAuthPanel() {
       }
 
       const loggedUser: SignedInUser = json.user;
-      try {
-        localStorage.setItem("tv-user", JSON.stringify(loggedUser));
-        window.dispatchEvent(new Event("tv-user-updated"));
-      } catch {}
+      saveStoredUser(loggedUser);
 
       setMode(json.mode || mode);
       setVerifiedUser(loggedUser);
@@ -103,10 +96,7 @@ export function SignInAuthPanel() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "logout" }),
     }).catch(() => undefined);
-    try {
-      localStorage.removeItem("tv-user");
-      window.dispatchEvent(new Event("tv-user-updated"));
-    } catch {}
+    clearStoredUser();
     setExistingSession(null);
     setVerifiedUser(null);
     setDone(false);

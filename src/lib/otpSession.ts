@@ -17,11 +17,14 @@ export interface StoredAccount {
   name: string;
   phone?: string;
   email?: string;
+  expiresAt?: number;
 }
 
 export const OTP_COOKIE = "tv_otp_session";
 export const ACCOUNTS_COOKIE = "tv_known_accounts";
 export const USER_SESSION_COOKIE = "tv_user_session";
+export const SESSION_TTL_SECONDS = 12 * 60 * 60;
+export const SESSION_TTL_MS = SESSION_TTL_SECONDS * 1000;
 
 function getSigningSecret(): string {
   return process.env.AUTH_OTP_SECRET || process.env.REVALIDATION_SECRET || "trustvalue_otp_dev_secret_2026";
@@ -57,5 +60,6 @@ export function getVerifiedSessionUser(req: NextRequest): StoredAccount | null {
   const raw = req.cookies.get(USER_SESSION_COOKIE)?.value;
   const user = decodeSignedToken<StoredAccount>(raw);
   if (!user || !user.id || !user.name) return null;
+  if (typeof user.expiresAt === "number" && user.expiresAt <= Date.now()) return null;
   return user;
 }

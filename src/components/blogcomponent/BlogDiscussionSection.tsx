@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { MessageSquare, Send } from "lucide-react";
+import { readStoredUser } from "@/lib/clientSession";
 import { SignInPromptModal, type PromptUser } from "@/components/trustscorecomponent";
 
 export interface CommentItem {
@@ -27,12 +28,7 @@ export function BlogDiscussionSection({
 
   useEffect(() => {
     const syncUser = () => {
-      try {
-        const raw = localStorage.getItem("tv-user");
-        setSignedInUser(raw ? (JSON.parse(raw) as PromptUser) : null);
-      } catch {
-        setSignedInUser(null);
-      }
+      setSignedInUser(readStoredUser<PromptUser>());
     };
     syncUser();
     window.addEventListener("tv-user-updated", syncUser);

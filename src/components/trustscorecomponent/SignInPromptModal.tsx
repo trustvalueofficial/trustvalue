@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { X, UserCheck, ArrowRight } from "lucide-react";
+import { saveStoredUser } from "@/lib/clientSession";
 
 export interface PromptUser {
   id: string;
@@ -68,12 +69,7 @@ export function SignInPromptModal({
         return;
       }
 
-      try {
-        localStorage.setItem("tv-user", JSON.stringify(data.user));
-        window.dispatchEvent(new Event("tv-user-updated"));
-      } catch {
-        // Ignore storage errors in restricted contexts
-      }
+      saveStoredUser(data.user as PromptUser);
 
       setLoading(false);
       onSuccess(data.user as PromptUser);

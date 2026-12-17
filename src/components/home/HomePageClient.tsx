@@ -11,6 +11,7 @@ import {
 } from "@/lib/data/universalData";
 import LookingFor from "@/components/home/LookingFor";
 import { SignInPromptModal, type PromptUser } from "@/components/trustscorecomponent";
+import { readStoredUser } from "@/lib/clientSession";
 import type { HomePageContent } from "@/lib/cms";
 
 interface LiveBrandOption {
@@ -66,15 +67,10 @@ export default function HomePageClient({
 
   useEffect(() => {
     const syncUser = () => {
-      try {
-        const raw = localStorage.getItem("tv-user");
-        const parsed = raw ? (JSON.parse(raw) as PromptUser) : null;
-        setSignedInUser(parsed);
-        if (parsed?.email) {
-          setFounderEmail((prev) => prev || parsed.email || "");
-        }
-      } catch {
-        setSignedInUser(null);
+      const parsed = readStoredUser<PromptUser>();
+      setSignedInUser(parsed);
+      if (parsed?.email) {
+        setFounderEmail((prev) => prev || parsed.email || "");
       }
     };
     syncUser();
@@ -1148,13 +1144,7 @@ export default function HomePageClient({
 
       lockBtn.addEventListener("click", () => {
         if (locked) return;
-        let hasUser = false;
-        try {
-          hasUser = Boolean(localStorage.getItem("tv-user"));
-        } catch {
-          hasUser = false;
-        }
-        if (!hasUser) {
+        if (!readStoredUser()) {
           setSimAuthOpen(true);
           return;
         }
