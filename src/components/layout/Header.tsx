@@ -171,13 +171,12 @@ export default function Header() {
   const [mobileBrandFilter, setMobileBrandFilter] = useState("");
   const [mobileSectorFilter, setMobileSectorFilter] = useState("");
   const [signInOpen, setSignInOpen] = useState(false);
-  const [phone, setPhone] = useState("");
+  const [signInEmail, setSignInEmail] = useState("");
   const [name, setName] = useState("");
-  const [otp, setOtp] = useState("");
-  const [otpSent, setOtpSent] = useState(false);
-  const [agreeTerms, setAgreeTerms] = useState(false);
+  const [agreeTerms, setAgreeTerms] = useState(true);
+  const [signInLoading, setSignInLoading] = useState(false);
   const [signInError, setSignInError] = useState("");
-  const [user, setUser] = useState<{ name: string } | null>(null);
+  const [user, setUser] = useState<{ name: string; email?: string; phone?: string } | null>(null);
 
   const headerRef = useRef<HTMLElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -393,33 +392,50 @@ export default function Header() {
     setTimeout(() => searchInputRef.current?.focus(), 50);
   };
 
-  const handleSignIn = (e: React.FormEvent) => {
+  const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setSignInError("");
-    const cleanPhone = phone.replace(/\D/g, "");
-    if (!otpSent) {
-      if (cleanPhone.length !== 10) {
-        setSignInError("Enter a valid 10-digit mobile number.");
-        return;
-      }
-      setOtpSent(true);
+    const cleanName = name.trim();
+    const cleanEmail = signInEmail.trim().toLowerCase();
+    if (cleanName.length < 2) {
+      setSignInError("Enter your name (at least 2 characters).");
       return;
     }
-    if (!/^\d{6}$/.test(otp)) {
-      setSignInError("Enter the 6-digit confirmation code.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setSignInError("Enter a valid email address.");
       return;
     }
     if (!agreeTerms) {
       setSignInError("Please confirm you are 18 or older and accept the terms.");
       return;
     }
-    const displayName = name.trim() || "Policyholder";
-    const loggedUser = { name: displayName, phone: cleanPhone };
+    setSignInLoading(true);
     try {
-      localStorage.setItem("tv-user", JSON.stringify(loggedUser));
-    } catch {}
-    setUser(loggedUser);
-    setSignInOpen(false);
+      const res = await fetch("/api/auth/otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "quick-signin",
+          name: cleanName,
+          email: cleanEmail,
+        }),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json?.ok || !json?.user) {
+        setSignInError(json?.error || "Could not sign in. Please try again.");
+        return;
+      }
+      try {
+        localStorage.setItem("tv-user", JSON.stringify(json.user));
+        window.dispatchEvent(new Event("tv-user-updated"));
+      } catch {}
+      setUser(json.user);
+      setSignInOpen(false);
+    } catch {
+      setSignInError("Network error. Please try again.");
+    } finally {
+      setSignInLoading(false);
+    }
   };
 
   return (
@@ -2512,12 +2528,31 @@ export default function Header() {
       )}
 
       {/* Live Search Overlay */}
-      <div className="overlay" hidden={!searchOpen}>
-        <div className="overlay-panel" role="dialog" aria-modal="true" aria-label="Search">
+      <div className="overlay" hidden={!searchOpen} onClick={() => setSearchOpen(false)}>
+        <div
+          className="overlay-panel"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Search"
+          onClick={(e) => e.stopPropagation()}
+          style={{
+            width: "min(720px, 100%)",
+            backgroundColor: "#FFFFFF",
+            borderRadius: "18px",
+            border: "1px solid #DCE2EB",
+            boxShadow: "0 24px 60px rgba(6, 19, 47, 0.24)",
+            padding: "16px",
+          }}
+        >
           <form
-            className="row"
-            style={{ flexWrap: "nowrap" }}
             role="search"
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "10px",
+              width: "100%",
+              flexWrap: "nowrap",
+            }}
             onSubmit={(e) => {
               e.preventDefault();
               if (searchQuery.trim()) {
@@ -2526,33 +2561,74 @@ export default function Header() {
               }
             }}
           >
-            <label className="sr" htmlFor="sq">Search TrustValue</label>
+            <label className="sr-only" htmlFor="sq">Search TrustValue</label>
             <input
               id="sq"
               ref={searchInputRef}
-              className="input"
               placeholder="Brand, product, category, or question..."
               autoComplete="off"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              style={{
+                flex: "1 1 0%",
+                minWidth: 0,
+                width: "100%",
+                height: "46px",
+                padding: "0 14px",
+                borderRadius: "12px",
+                border: "1.5px solid #CBD5E1",
+                backgroundColor: "#FFFFFF",
+                color: "#071B46",
+                fontSize: "14px",
+                fontWeight: 500,
+                outline: "none",
+                boxSizing: "border-box",
+              }}
             />
-            <button className="btn btn-primary" type="submit">
+            <button
+              type="submit"
+              style={{
+                flexShrink: 0,
+                height: "46px",
+                padding: "0 20px",
+                borderRadius: "9999px",
+                backgroundColor: "#FF5A0A",
+                color: "#06132F",
+                border: "none",
+                fontSize: "14px",
+                fontWeight: 800,
+                cursor: "pointer",
+                whiteSpace: "nowrap",
+              }}
+            >
               Search
             </button>
             <button
-              className="icon-btn"
               type="button"
-              style={{ color: "var(--ink)" }}
               onClick={() => setSearchOpen(false)}
               aria-label="Close search"
+              style={{
+                flexShrink: 0,
+                width: "40px",
+                height: "40px",
+                padding: 0,
+                borderRadius: "10px",
+                backgroundColor: "#F1F5F9",
+                color: "#071B46",
+                border: "none",
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+              }}
             >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
+              <svg viewBox="0 0 24 24" aria-hidden="true" style={{ width: "20px", height: "20px" }}>
                 <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
               </svg>
             </button>
           </form>
 
-          <div className="stack" style={{ marginTop: "12px" }}>
+          <div className="stack" style={{ marginTop: "12px", paddingTop: "10px", borderTop: "1px solid #EEF2F7" }}>
             {searchResults.length > 0 ? (
               <div className="list">
                 {searchResults.map((r, idx) => (
@@ -2571,7 +2647,7 @@ export default function Header() {
                 ))}
               </div>
             ) : (
-              <p className="small muted">
+              <p className="small muted" style={{ margin: 0, fontSize: "12.5px", color: "#64748B" }}>
                 Try: HDFC Life, Click 2 Protect, LIC, claim settlement ratio, free-look
               </p>
             )}
@@ -2579,9 +2655,9 @@ export default function Header() {
         </div>
       </div>
 
-      {/* Sign-in Modal */}
-      <div className="modal" hidden={!signInOpen}>
-        <div className="modal-panel" role="dialog" aria-modal="true" aria-label="Sign in">
+      {/* Sign-in Modal (Name & Email only) */}
+      <div className="modal" hidden={!signInOpen} onClick={() => setSignInOpen(false)}>
+        <div className="modal-panel" role="dialog" aria-modal="true" aria-label="Sign in" onClick={(e) => e.stopPropagation()}>
           <div className="modal-head">
             <h2 style={{ fontSize: "1.25rem" }}>Sign in to continue</h2>
             <button
@@ -2596,51 +2672,31 @@ export default function Header() {
             </button>
           </div>
 
-          <p className="muted small">Sign in to publish verified reviews, complaints, and questions.</p>
+          <p className="muted small">Enter your name and email to publish ratings, reviews, and questions.</p>
 
           <form className="stack" style={{ marginTop: "14px" }} onSubmit={handleSignIn} noValidate>
             <div className="field">
-              <label htmlFor="si-phone">Mobile number</label>
-              <div className="row" style={{ flexWrap: "nowrap" }}>
-                <span className="tag" style={{ minHeight: "46px", paddingInline: "12px" }}>+91</span>
-                <input
-                  id="si-phone"
-                  className="input"
-                  inputMode="numeric"
-                  autoComplete="tel-national"
-                  placeholder="10-digit number"
-                  maxLength={10}
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                />
-              </div>
-            </div>
-
-            {otpSent && (
-              <div className="field" id="si-otp-wrap">
-                <label htmlFor="si-otp">Confirmation code</label>
-                <input
-                  id="si-otp"
-                  className="input"
-                  inputMode="numeric"
-                  maxLength={6}
-                  placeholder="6 digits (e.g. 123456)"
-                  value={otp}
-                  onChange={(e) => setOtp(e.target.value)}
-                />
-                <span className="hint">Simulation: any 6 digits succeed.</span>
-              </div>
-            )}
-
-            <div className="field">
-              <label htmlFor="si-name">Display name</label>
+              <label htmlFor="si-name">Your name</label>
               <input
                 id="si-name"
                 className="input"
-                placeholder="Shown on your reviews (e.g. Priya S.)"
+                placeholder="Shown on your reviews (e.g. Priya Sharma)"
                 maxLength={40}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor="si-email">Email address</label>
+              <input
+                id="si-email"
+                type="email"
+                className="input"
+                autoComplete="email"
+                placeholder="you@example.com"
+                value={signInEmail}
+                onChange={(e) => setSignInEmail(e.target.value)}
               />
             </div>
 
@@ -2655,8 +2711,22 @@ export default function Header() {
 
             {signInError && <p className="err">{signInError}</p>}
 
-            <button className="btn btn-primary btn-block" type="submit">
-              {otpSent ? "Verify and continue" : "Send code"}
+            <button
+              type="submit"
+              disabled={signInLoading}
+              style={{
+                width: "100%",
+                padding: "12px 16px",
+                backgroundColor: "#FF5A0A",
+                color: "#06132F",
+                borderRadius: "9999px",
+                border: "none",
+                fontSize: "14px",
+                fontWeight: 800,
+                cursor: signInLoading ? "wait" : "pointer",
+              }}
+            >
+              {signInLoading ? "Signing in..." : "Continue"}
             </button>
           </form>
         </div>

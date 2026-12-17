@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { paths } from "@/lib/routing";
 import { AttributeTable, FaqList, KeyNumbers, ListSection, OfferingHeader, ReviewList, Section, SourceList } from "../sections";
+import { TrustScoreWidget } from "@/components/trustscorecomponent";
 import type { TemplateProps } from "./types";
 
 /** Offerings tied to a place, date or route: projects, routes, courses. */
@@ -18,6 +19,13 @@ export function ListingPage({ sector, provider, profile, offering, variant, attr
       </Section>
       <Section title="Enquire"><p className="muted">Mount your enquiry form here.</p></Section>
       <ReviewList reviews={offering.reviews} enabled={sector.features.reviews} />
+      <TrustScoreWidget
+        entitySlug={offering.slug}
+        entityName={offering.name}
+        entityLevel="PRODUCT"
+        industry={sector.slug}
+        title={`Rate & Review ${offering.name}`}
+      />
       <FaqList faqs={offering.faqs} />
       <SourceList sources={offering.sources} />
     </>

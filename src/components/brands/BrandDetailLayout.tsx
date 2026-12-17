@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 
 import CompareSection, { ComparePeerItem } from "@/components/compare/CompareSection";
+import { TrustScoreWidget } from "@/components/trustscorecomponent";
 
 export interface FactItem {
   key: string;
@@ -35,6 +36,7 @@ export interface BrandProductItem {
 
 export interface BrandDetailLayoutProps {
   entityType?: "plan" | "product" | "brand";
+  entitySlug?: string;
   title?: string;
   categoryName?: string;
   categorySlug?: string;
@@ -60,6 +62,7 @@ export interface BrandDetailLayoutProps {
 
 export default function BrandDetailLayout({
   entityType = "plan",
+  entitySlug,
   title = "Northwind Term Shield",
   categoryName = "Term plan",
   categorySlug = "life/term-insurance",
@@ -133,9 +136,9 @@ export default function BrandDetailLayout({
   const [questionSubmitted, setQuestionSubmitted] = useState(false);
   const [isLiked, setIsLiked] = useState(false);
 
-  // Rating slider states
-  const [sliderValue, setSliderValue] = useState<number>(3.5);
-  const [isLocked, setIsLocked] = useState<boolean>(false);
+  // Live TrustScore synced from TrustScoreWidget
+  const [liveTrustScore, setLiveTrustScore] = useState<number>(trustScore);
+  const [showRateSection, setShowRateSection] = useState(false);
   const [shareToast, setShareToast] = useState<string | null>(null);
 
   // Subtle Web Audio chime on card advance
@@ -186,7 +189,7 @@ export default function BrandDetailLayout({
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-              <span className="text-2xl font-extrabold text-white leading-none">{trustScore}</span>
+              <span className="text-2xl font-extrabold text-white leading-none">{liveTrustScore}</span>
               <span className="text-[9px] uppercase font-bold text-[#2FD08A] tracking-wider mt-0.5">Top 1%</span>
             </div>
           </div>
@@ -213,9 +216,11 @@ export default function BrandDetailLayout({
                 strokeLinecap="round"
               />
             </svg>
-            <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-              <span className="text-4xl font-black text-white leading-none tracking-tight">{trustScore}</span>
-              <span className="text-xs font-bold text-[#2FD08A] mt-1 tracking-wider uppercase">Category Leader</span>
+            <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6">
+              <span className="text-[32px] font-black text-white leading-none tracking-tight">{liveTrustScore}</span>
+              <span className="text-[9.5px] font-extrabold text-[#2FD08A] mt-1.5 tracking-wider uppercase leading-[1.15] max-w-[84px]">
+                Category Leader
+              </span>
             </div>
           </div>
           <div className="text-base font-extrabold text-white">Top 1% Verified In Sector</div>
@@ -566,6 +571,13 @@ export default function BrandDetailLayout({
       setActiveCard(cardIndex);
       playBeep(520);
     }
+    if (id === "rate-it") {
+      setShowRateSection(true);
+      requestAnimationFrame(() => {
+        document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      return;
+    }
     const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -655,17 +667,6 @@ export default function BrandDetailLayout({
       citation: "5",
     },
   ];
-
-  // Rating feedback calculation
-  const getRatingFeedback = (val: number) => {
-    if (val <= 1.0) return { label: "Angry Star", color: "#F12A0A", desc: "Broke my trust. Caps signal at 50/100 and raises a Trust Alert." };
-    if (val <= 2.2) return { label: "Poor", color: "#FF5A0A", desc: "Significant pain points in claims settlement or fine print." };
-    if (val <= 3.3) return { label: "Mixed", color: "#FFAA00", desc: "Satisfactory base coverage, but customer support delay noticed." };
-    if (val <= 4.2) return { label: "Trust Intact", color: "#2FD08A", desc: "Smooth claims experience, reliable disclosure and clarity." };
-    return { label: "Recommend", color: "#0A8754", desc: "Flawless settlement and transparent terms. Highly recommended." };
-  };
-
-  const ratingInfo = getRatingFeedback(sliderValue);
 
   // Audited Products & Plans carousel component
   const productsSection = products && products.length > 0 ? (
@@ -1023,7 +1024,7 @@ export default function BrandDetailLayout({
                     </span>
                   </div>
                   <div className="flex items-baseline gap-1.5 mt-1">
-                    <span className="text-2xl sm:text-3xl font-extrabold text-[#071B46] tracking-tight">{trustScore}</span>
+                    <span className="text-2xl sm:text-3xl font-extrabold text-[#071B46] tracking-tight">{liveTrustScore}</span>
                     <span className="text-xs font-bold text-[#0A8754]">/ 100</span>
                   </div>
                   <p className="text-[11px] text-[#5E4100] mt-1.5 leading-snug font-medium">
@@ -1062,97 +1063,26 @@ export default function BrandDetailLayout({
             {/* ========================================================= */}
             {/* Section 2: Rate it (20px Header)                         */}
             {/* ========================================================= */}
-            <section id="rate-it" className="py-3.5 sm:py-4 scroll-mt-20 border-b border-[#DCE2EB]">
-              <div className="flex items-center flex-wrap gap-2 mb-2">
-                <h2
-                  className="brand-h2 font-extrabold text-[#071B46] tracking-tight leading-tight"
-                  
-                >
-                  Rate it
-                </h2>
-              </div>
-
-              {/* Signature TrustValue Interactive 6-Step Slider */}
-              <div className="bg-white rounded-xl p-3.5 sm:p-4 border border-[#DCE2EB] shadow-sm">
-                <div className="flex items-center justify-between gap-2.5 mb-2">
-                  <div className="text-xs sm:text-sm font-extrabold text-[#071B46]">
-                    Overall experience on this plan:
-                  </div>
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#EEF2F7] border border-[#DCE2EB]">
-                    <span className="w-2 h-2 rounded-full" style={{ backgroundColor: ratingInfo.color }} />
-                    <span className="text-[11px] font-extrabold text-[#071B46]">{ratingInfo.label}</span>
-                  </div>
-                </div>
-
-                {/* Slider Track with Dynamic Custom Thumb */}
-                <div className="relative py-1.5 my-0.5">
-                  <input
-                    type="range"
-                    min="0"
-                    max="5"
-                    step="0.1"
-                    disabled={isLocked}
-                    value={sliderValue}
-                    onChange={(e) => setSliderValue(parseFloat(e.target.value))}
-                    style={{ "--thumb-color": ratingInfo.color } as React.CSSProperties}
-                    className="rate-range w-full h-2.5 rounded-full appearance-none outline-none cursor-pointer"
-                  />
-                  
-                  {/* Slider Labels */}
-                  <div className="flex justify-between items-center text-[10px] sm:text-[11px] font-bold text-[#667085] mt-1.5 px-0.5">
-                    <span className="flex items-center gap-1 text-[#F12A0A]">
-                      <i className="fa-solid fa-burst text-[10px]" /> Angry Star
-                    </span>
-                    <span>1</span>
-                    <span>2</span>
-                    <span>3</span>
-                    <span>4</span>
-                    <span className="flex items-center gap-1 text-[#0A8754]">
-                      Recommend <i className="fa-solid fa-check text-[10px]" />
-                    </span>
-                  </div>
-                </div>
-
-                {/* Orange Card (Feedback Description Component with Clean Compact Spacing) */}
-                <div className="mt-2.5 mb-2.5 p-2.5 sm:p-3 rounded-lg bg-[#FAFBFD] border border-[#DCE2EB]">
-                  <p className="text-xs text-[#46526B] leading-relaxed">
-                    <strong className="text-[#071B46] font-bold">{ratingInfo.label}:</strong>{" "}
-                    <span>{ratingInfo.desc}</span>
-                  </p>
-                </div>
-
-                {/* Red Pointed Button (Proper Homepage Style Pill Button) */}
-                <div className="mt-3 pt-2.5 border-t border-[#DCE2EB] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5">
-                  <div className="text-[11px] text-[#667085] leading-snug">
-                    {isLocked ? (
-                      <span className="text-[#0A8754] font-bold flex items-center gap-1">
-                        <i className="fa-solid fa-lock text-[10px]" /> Locked to TrustValue consensus ledger.
-                      </span>
-                    ) : (
-                      <span>Takes 7 seconds. Writing a review is optional.</span>
-                    )}
-                  </div>
-
-                  <button
-                    type="button"
-                    disabled={isLocked}
-                    onClick={() => {
-                      setIsLocked(true);
-                      playBeep(640);
-                      setShareToast("Rating locked into consensus ledger!");
-                      setTimeout(() => setShareToast(null), 3000);
-                    }}
-                    className={`btn btn--signal btn--sm px-5 h-9 min-h-[38px] rounded-full font-bold text-xs tracking-tight flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer ${
-                      isLocked
-                        ? "!bg-[#EEF2F7] !text-[#667085] cursor-not-allowed shadow-none border border-[#DCE2EB]"
-                        : "!bg-[#FF5A0A] hover:!bg-[#FF6E26] !text-[#06132F]"
-                    }`}
-                  >
-                    <i className={`fa-solid ${isLocked ? "fa-check" : "fa-lock"} text-[10px]`} />
-                    <span>{isLocked ? "Rating Locked" : "Lock in 7 seconds"}</span>
-                  </button>
-                </div>
-              </div>
+            <section
+              id="rate-it"
+              aria-hidden={!showRateSection}
+              className={
+                showRateSection
+                  ? "py-3.5 sm:py-4 scroll-mt-20 border-b border-[#DCE2EB]"
+                  : "hidden"
+              }
+            >
+              <TrustScoreWidget
+                entitySlug={entitySlug || (entityType === "brand" ? providerSlug : `${providerSlug}-${title}`)}
+                entityName={entityType === "brand" ? providerName : title}
+                entityLevel={entityType === "brand" ? "BRAND" : "PRODUCT"}
+                industry={sectorSlug}
+                fallbackScore={trustScore}
+                title={`Rate & Review ${entityType === "brand" ? providerName : title}`}
+                onScoreUpdate={(nextScore) => {
+                  setLiveTrustScore(nextScore);
+                }}
+              />
             </section>
 
             {/* ========================================================= */}

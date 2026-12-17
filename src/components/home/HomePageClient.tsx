@@ -1,6 +1,6 @@
 // @ts-nocheck
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import {
   TV_SECTORS,
@@ -10,12 +10,36 @@ import {
   SECTORS_SHOWCASE
 } from "@/lib/data/universalData";
 import LookingFor from "@/components/home/LookingFor";
+import { SignInPromptModal, type PromptUser } from "@/components/trustscorecomponent";
 import type { HomePageContent } from "@/lib/cms";
+
+interface LiveBrandOption {
+  name: string;
+  slug: string;
+  sub?: string;
+  hasPage?: boolean;
+}
+
+const SIM_SECTOR_META: Record<string, { tvId: string; sectorSlug: string; label: string }> = {
+  policy: { tvId: "0", sectorSlug: "insurance", label: "Insurance" },
+  loan: { tvId: "1", sectorSlug: "banking", label: "Banking & loans" },
+  tel: { tvId: "5", sectorSlug: "telecom", label: "Telecom" },
+  car: { tvId: "11", sectorSlug: "automobiles", label: "Automobiles" },
+  phone: { tvId: "14", sectorSlug: "electronics", label: "Electronics" },
+  hospital: { tvId: "3", sectorSlug: "healthcare", label: "Healthcare" },
+  edu: { tvId: "13", sectorSlug: "education", label: "Education" },
+};
 
 /** Phase 1: keep the situations block in source, do not render it. */
 const SHOW_START_UNSURE = false;
 
-export default function HomePageClient({ content }: { content: HomePageContent }) {
+export default function HomePageClient({
+  content,
+  liveSectorBrands = {},
+}: {
+  content: HomePageContent;
+  liveSectorBrands?: Record<string, LiveBrandOption[]>;
+}) {
   const [nudgeOpen, setNudgeOpen] = useState(true);
   const [mobileStatusOpen, setMobileStatusOpen] = useState(false);
   const [pledgeSector, setPledgeSector] = useState("Hospitals & Healthcare Chains");
@@ -23,6 +47,264 @@ export default function HomePageClient({ content }: { content: HomePageContent }
   const [pledgeDone, setPledgeDone] = useState(false);
   const [inTopSections, setInTopSections] = useState(true);
   const [headerStickyGone, setHeaderStickyGone] = useState(false);
+  const [simSubject, setSimSubject] = useState<string>("policy");
+  const [simBrandSlug, setSimBrandSlug] = useState<string>("");
+  const [simBrandLiveScore, setSimBrandLiveScore] = useState<number | null>(null);
+  const [simLocked, setSimLocked] = useState(false);
+  const [simAuthOpen, setSimAuthOpen] = useState(false);
+  const [simSubmitting, setSimSubmitting] = useState(false);
+
+  // Founding 1,000 live state
+  const [founderCount, setFounderCount] = useState(0);
+  const [founderEmail, setFounderEmail] = useState("");
+  const [founderRole, setFounderRole] = useState("Buyer");
+  const [founderSeatReserved, setFounderSeatReserved] = useState<number | null>(null);
+  const [founderLoading, setFounderLoading] = useState(false);
+  const [founderError, setFounderError] = useState("");
+  const [founderAuthOpen, setFounderAuthOpen] = useState(false);
+  const [signedInUser, setSignedInUser] = useState<PromptUser | null>(null);
+
+  useEffect(() => {
+    const syncUser = () => {
+      try {
+        const raw = localStorage.getItem("tv-user");
+        const parsed = raw ? (JSON.parse(raw) as PromptUser) : null;
+        setSignedInUser(parsed);
+        if (parsed?.email) {
+          setFounderEmail((prev) => prev || parsed.email || "");
+        }
+      } catch {
+        setSignedInUser(null);
+      }
+    };
+    syncUser();
+    window.addEventListener("tv-user-updated", syncUser);
+    window.addEventListener("storage", syncUser);
+    return () => {
+      window.removeEventListener("tv-user-updated", syncUser);
+      window.removeEventListener("storage", syncUser);
+    };
+  }, []);
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("tv-founder-seats") || "[]");
+      if (Array.isArray(saved)) {
+        setFounderCount(saved.length);
+        if (signedInUser?.email) {
+          const idx = saved.findIndex(
+            (em: unknown) => typeof em === "string" && em.toLowerCase() === signedInUser.email!.toLowerCase()
+          );
+          if (idx >= 0) {
+            setFounderSeatReserved(idx + 1);
+            setFounderEmail(signedInUser.email);
+          }
+        }
+      }
+    } catch {}
+  }, [signedInUser?.email]);
+
+  const submitFounderSeatNow = (overrideEmail?: string) => {
+    const targetEmail = (overrideEmail ?? founderEmail).trim().toLowerCase();
+    setFounderError("");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(targetEmail)) {
+      setFounderError("Enter a valid email address.");
+      return;
+    }
+
+    setFounderLoading(true);
+    try {
+      let existingList: string[] = [];
+      try {
+        const parsed = JSON.parse(localStorage.getItem("tv-founder-seats") || "[]");
+        if (Array.isArray(parsed)) existingList = parsed;
+      } catch {}
+
+      const existingIdx = existingList.findIndex(
+        (em) => typeof em === "string" && em.toLowerCase() === targetEmail
+      );
+      const alreadyReserved = existingIdx >= 0;
+      const updatedList = alreadyReserved ? existingList : [...existingList, targetEmail];
+      const seatNumber = alreadyReserved ? existingIdx + 1 : updatedList.length;
+
+      try {
+        localStorage.setItem("tv-founder-seats", JSON.stringify(updatedList));
+      } catch {}
+
+      setFounderCount(updatedList.length);
+      setFounderSeatReserved(seatNumber);
+      setFounderEmail(targetEmail);
+
+      const toastEl = document.getElementById("toast");
+      if (toastEl) {
+        toastEl.textContent = alreadyReserved
+          ? `Your Founding Seat #${seatNumber} is already reserved!`
+          : `Founding Seat #${seatNumber} reserved!`;
+        toastEl.classList.add("is-on");
+        setTimeout(() => toastEl.classList.remove("is-on"), 3200);
+      }
+    } finally {
+      setFounderLoading(false);
+    }
+  };
+
+  const handleFounderSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setFounderError("");
+    const targetEmail = (founderEmail || signedInUser?.email || "").trim().toLowerCase();
+    if (!signedInUser) {
+      if (targetEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(targetEmail)) {
+        setFounderError("Enter a valid email address.");
+        return;
+      }
+      setFounderAuthOpen(true);
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(targetEmail)) {
+      setFounderError("Enter a valid email address.");
+      return;
+    }
+    submitFounderSeatNow(targetEmail);
+  };
+
+  const activeSectorMeta = SIM_SECTOR_META[simSubject] || SIM_SECTOR_META.policy;
+
+  const sectorBrandOptions = useMemo<LiveBrandOption[]>(() => {
+    const liveList = (liveSectorBrands[activeSectorMeta.sectorSlug] || []).map((b) => ({
+      ...b,
+      hasPage: true,
+    }));
+    const fallbackList = (TV_BRANDS[activeSectorMeta.tvId] || []).map(([name, sub, slug]) => ({
+      name,
+      sub,
+      slug,
+      hasPage: false,
+    }));
+    const seenSlugs = new Set<string>();
+    const seenNames = new Set<string>();
+    const merged: LiveBrandOption[] = [];
+    for (const item of [...liveList, ...fallbackList]) {
+      const cleanName = item.name.trim().toLowerCase();
+      if (seenSlugs.has(item.slug) || seenNames.has(cleanName)) continue;
+      seenSlugs.add(item.slug);
+      seenNames.add(cleanName);
+      merged.push(item);
+    }
+    return merged;
+  }, [liveSectorBrands, activeSectorMeta]);
+
+  const selectedSimBrand = useMemo(
+    () => sectorBrandOptions.find((b) => b.slug === simBrandSlug) || sectorBrandOptions[0] || null,
+    [sectorBrandOptions, simBrandSlug]
+  );
+
+  const selectedSimBrandRef = useRef<LiveBrandOption | null>(selectedSimBrand);
+  selectedSimBrandRef.current = selectedSimBrand;
+  const activeSectorMetaRef = useRef(activeSectorMeta);
+  activeSectorMetaRef.current = activeSectorMeta;
+  const simBrandLiveScoreRef = useRef<number | null>(simBrandLiveScore);
+  simBrandLiveScoreRef.current = simBrandLiveScore;
+  const visualLockRef = useRef<((beforeScore: number | null, afterScore: number | null, brandName?: string) => void) | null>(null);
+  const syncBrandRungRef = useRef<((brandName?: string, liveScore?: number | null) => void) | null>(null);
+  const submitSimRatingRef = useRef<(() => Promise<void>) | null>(null);
+
+  useEffect(() => {
+    if (sectorBrandOptions.length > 0 && !sectorBrandOptions.some((b) => b.slug === simBrandSlug)) {
+      setSimBrandSlug(sectorBrandOptions[0].slug);
+    }
+  }, [sectorBrandOptions, simBrandSlug]);
+
+  useEffect(() => {
+    let active = true;
+    const slug = selectedSimBrand?.slug;
+    if (!slug) {
+      setSimBrandLiveScore(null);
+      return;
+    }
+    fetch(`/api/trust-score?slug=${encodeURIComponent(slug)}`, { cache: "no-store" })
+      .then((r) => r.json())
+      .then((json) => {
+        if (!active) return;
+        const score = json?.success ? json?.data?.snapshot?.score : null;
+        const parsed = typeof score === "number" ? Number(score.toFixed(1)) : null;
+        setSimBrandLiveScore(parsed);
+        syncBrandRungRef.current?.(selectedSimBrand.name, parsed);
+      })
+      .catch(() => {
+        if (active) {
+          setSimBrandLiveScore(null);
+          syncBrandRungRef.current?.(selectedSimBrand.name, null);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [selectedSimBrand?.slug, selectedSimBrand?.name]);
+
+  const submitSimRatingNow = async () => {
+    const brand = selectedSimBrandRef.current;
+    const meta = activeSectorMetaRef.current;
+    if (!brand) {
+      visualLockRef.current?.(null, null);
+      return;
+    }
+
+    const masterEl = document.getElementById("master") as HTMLInputElement | null;
+    const rawVal = masterEl ? Number(masterEl.value) : 3;
+    const ratingInt = Math.max(1, Math.min(5, Math.round(rawVal)));
+    const beforeScore = simBrandLiveScoreRef.current;
+
+    setSimSubmitting(true);
+    try {
+      const res = await fetch("/api/trust-score/reviews", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          entitySlug: brand.slug,
+          entityName: brand.name,
+          entityLevel: "BRAND",
+          industry: meta.sectorSlug,
+          rating: ratingInt,
+          body: "",
+        }),
+      });
+      const json = await res.json().catch(() => null);
+      if (res.status === 401) {
+        setSimAuthOpen(true);
+        return;
+      }
+      if (!res.ok || !json?.success) {
+        const toastEl = document.getElementById("toast");
+        if (toastEl) {
+          toastEl.textContent = json?.message || "Could not record rating right now.";
+          toastEl.classList.add("is-on");
+          setTimeout(() => toastEl.classList.remove("is-on"), 2600);
+        }
+        return;
+      }
+
+      const nextRaw = json?.data?.snapshot?.score;
+      const afterScore = typeof nextRaw === "number" ? Number(nextRaw.toFixed(1)) : beforeScore;
+      if (afterScore != null) {
+        setSimBrandLiveScore(afterScore);
+      }
+      setSimLocked(true);
+      visualLockRef.current?.(beforeScore, afterScore, brand.name);
+
+      const toastEl = document.getElementById("toast");
+      if (toastEl) {
+        toastEl.textContent =
+          afterScore != null
+            ? `Saved! ${brand.name} TrustValue Score updated to ${afterScore}/100`
+            : `Saved rating for ${brand.name}`;
+        toastEl.classList.add("is-on");
+        setTimeout(() => toastEl.classList.remove("is-on"), 3200);
+      }
+    } finally {
+      setSimSubmitting(false);
+    }
+  };
+  submitSimRatingRef.current = submitSimRatingNow;
 
   const heroDescriptor = content?.hero?.descriptor || "The Global Trust Index";
   const heroTitlePrimary = content?.hero?.titlePrimary || "Know before you";
@@ -386,19 +668,6 @@ export default function HomePageClient({ content }: { content: HomePageContent }
       db.addEventListener("change", drawDuel);
       fillDuel();
     }
-
-    // Founders Section Seats
-    const seats = $("#seats");
-    if (seats && seats.children.length === 0) {
-      for (let i = 0; i < 100; i++) seats.appendChild(d.createElement("i"));
-    }
-    $$("#fd-who button").forEach((b) => {
-      b.onclick = () => {
-        $$("#fd-who button").forEach((x) => { x.setAttribute("aria-checked", "false"); x.tabIndex = -1; });
-        b.setAttribute("aria-checked", "true");
-        b.tabIndex = 0;
-      };
-    });
 
     // Exit Intent & Scroll Nudge
     const nd = $("#nudge");
@@ -779,10 +1048,26 @@ export default function HomePageClient({ content }: { content: HomePageContent }
       radios($(".seg--subject", inst), (b) => {
         if (locked) return;
         subject = b.getAttribute("data-subject");
+        setSimSubject(subject);
         const s = SUBJECTS[subject] || SUBJECTS.policy;
         feats.forEach((f, i) => { $("label", f).textContent = s.feats[i]; });
         $$(".rung [data-name]", ladder).forEach((el, i) => { el.textContent = s.rungs[i]; });
       });
+
+      syncBrandRungRef.current = (brandName?: string, liveScore?: number | null) => {
+        const brandLi = $('.rung[data-level="brand"]', ladder);
+        if (!brandLi) return;
+        if (brandName) {
+          const nameEl = $("[data-name]", brandLi);
+          if (nameEl) nameEl.textContent = brandName;
+        }
+        if (typeof liveScore === "number") {
+          MODEL.brand.others = liveScore;
+          updateSim(lastFrom);
+          const beforeEl = $("[data-before]", brandLi);
+          if (beforeEl) beforeEl.textContent = nf1.format(liveScore);
+        }
+      };
 
       radios($("#crowd"), (b) => {
         k = +b.getAttribute("data-k");
@@ -790,7 +1075,7 @@ export default function HomePageClient({ content }: { content: HomePageContent }
         updateSim(lastFrom);
       });
 
-      function lockSim() {
+      function lockSim(beforeScore?: number | null, afterScore?: number | null, brandName?: string) {
         if (locked) return;
         locked = true;
         clearInterval(tick);
@@ -804,16 +1089,31 @@ export default function HomePageClient({ content }: { content: HomePageContent }
         $$("input", inst).forEach((i) => { i.disabled = true; });
         timerEl.innerHTML = secs ? `Locked in <b>${secs.toFixed(1)} seconds</b>` : "Locked";
         $("#ladder-title").textContent = "What your signal moved";
-        $("#result-line").textContent = "You moved four numbers" + (secs ? ` in ${secs.toFixed(1)} seconds.` : ".");
+        $("#result-line").textContent =
+          (brandName ? `${brandName} rating updated` : "You moved four numbers") +
+          (secs ? ` in ${secs.toFixed(1)} seconds.` : ".");
         $("#ladder-result").hidden = false;
         $$(".rung", ladder).forEach((li, i) => setTimeout(() => li.classList.add("is-hit"), reduce ? 0 : 160 + i * 230));
 
-        const score = Math.round(res.sig.value), s = SUBJECTS[subject] || SUBJECTS.policy;
+        if (typeof afterScore === "number") {
+          const brandLi = $('.rung[data-level="brand"]', ladder);
+          if (brandLi) {
+            const b0 = typeof beforeScore === "number" ? beforeScore : afterScore;
+            $("[data-before]", brandLi).textContent = nf1.format(b0);
+            $("[data-after]", brandLi).textContent = nf1.format(afterScore);
+            const dl = fmtDelta(afterScore - b0, 1), de = $(".rung__delta", brandLi);
+            de.setAttribute("data-dir", dl[0]);
+            $("[data-delta]", brandLi).textContent = dl[1];
+            spark($(".rung__spark", brandLi), HIST.brand, afterScore, dl[0]);
+          }
+        }
+
+        const score = typeof afterScore === "number" ? Math.round(afterScore) : Math.round(res.sig.value), s = SUBJECTS[subject] || SUBJECTS.policy;
         const angryAt = lastFrom !== "master" ? res.vals.indexOf(0) : -1;
         const label = res.state.n + (res.sig.capped ? ", with an Angry Star" : "");
         $("#tc-score").textContent = String(score);
         $("#tc-state").textContent = label;
-        $("#tc-subject").textContent = s.name;
+        $("#tc-subject").textContent = brandName || s.name;
         const when = new Date().toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
         const hi = Math.max(...res.vals), lo = Math.min(...res.vals);
         let extra = "";
@@ -822,11 +1122,13 @@ export default function HomePageClient({ content }: { content: HomePageContent }
         }
         $("#tc-meta").textContent = "Locked " + when + (secs ? `, in ${secs.toFixed(1)} seconds.` : ".") + extra;
         tcard.hidden = false;
-        tcard.setAttribute("data-text", `My TrustCard: ${s.name}, ${score}/100 (${label}). Locked ${when} on TrustValue.ai. Demo card.`);
+        tcard.setAttribute("data-text", `My TrustCard: ${brandName || s.name}, ${score}/100 (${label}). Locked ${when} on TrustValue.ai.`);
       }
+      visualLockRef.current = lockSim;
 
       function resetSim() {
         locked = false; t0 = 0; elapsed = 0;
+        setSimLocked(false);
         clearInterval(tick);
         inst.classList.remove("is-locked");
         ladder.classList.remove("is-locked");
@@ -840,10 +1142,24 @@ export default function HomePageClient({ content }: { content: HomePageContent }
         $$(".rung", ladder).forEach((li) => li.classList.remove("is-hit"));
         tcard.hidden = true;
         snapTo(3);
+        syncBrandRungRef.current?.(selectedSimBrandRef.current?.name, simBrandLiveScoreRef.current);
         inst.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
       }
 
-      lockBtn.addEventListener("click", lockSim);
+      lockBtn.addEventListener("click", () => {
+        if (locked) return;
+        let hasUser = false;
+        try {
+          hasUser = Boolean(localStorage.getItem("tv-user"));
+        } catch {
+          hasUser = false;
+        }
+        if (!hasUser) {
+          setSimAuthOpen(true);
+          return;
+        }
+        void submitSimRatingRef.current?.();
+      });
       $("#tc-again")?.addEventListener("click", resetSim);
       $("#tc-copy")?.addEventListener("click", () => {
         const text = tcard.getAttribute("data-text") || "";
@@ -1128,8 +1444,66 @@ export default function HomePageClient({ content }: { content: HomePageContent }
                   <button type="button" role="radio" aria-checked="false" data-subject="hospital" tabIndex={-1}>Healthcare</button>
                   <button type="button" role="radio" aria-checked="false" data-subject="edu" tabIndex={-1}>Education</button>
                 </div>
-                <span className="tag">{demoTag}</span>
+                <span className="tag">{selectedSimBrand ? "Live brand rating" : demoTag}</span>
               </div>
+
+              {/* Brand Dropdown for Selected Sector */}
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "10px",
+                  flexWrap: "wrap",
+                  marginTop: "12px",
+                  marginBottom: "12px",
+                  padding: "10px 12px",
+                  borderRadius: "12px",
+                  backgroundColor: "#F8FAFC",
+                  border: "1px solid #DCE2EB",
+                }}
+              >
+                <label
+                  htmlFor="sim-brand-select"
+                  style={{
+                    fontSize: "12px",
+                    fontWeight: 800,
+                    color: "#071B46",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  Select brand ({activeSectorMeta.label}):
+                </label>
+                <select
+                  id="sim-brand-select"
+                  value={selectedSimBrand?.slug || ""}
+                  onChange={(e) => setSimBrandSlug(e.target.value)}
+                  disabled={simLocked || simSubmitting}
+                  style={{
+                    flex: "1 1 220px",
+                    minWidth: "180px",
+                    padding: "8px 12px",
+                    borderRadius: "9px",
+                    border: "1px solid #CBD5E1",
+                    backgroundColor: "#FFFFFF",
+                    color: "#071B46",
+                    fontSize: "13.5px",
+                    fontWeight: 700,
+                    cursor: simLocked || simSubmitting ? "not-allowed" : "pointer",
+                  }}
+                >
+                  {sectorBrandOptions.map((brand) => (
+                    <option key={brand.slug} value={brand.slug}>
+                      {brand.name}
+                    </option>
+                  ))}
+                </select>
+                {selectedSimBrand && (
+                  <span style={{ fontSize: "11.5px", fontWeight: 700, color: "#0A8754", whiteSpace: "nowrap" }}>
+                    {simBrandLiveScore != null ? `Live Score: ${simBrandLiveScore.toFixed(1)}/100` : "Saved to brand score"}
+                  </span>
+                )}
+              </div>
+
               <h3 className="rate__q">{demoQuestion}</h3>
               <p className="rate__hint">{demoHint}</p>
 
@@ -1243,7 +1617,16 @@ export default function HomePageClient({ content }: { content: HomePageContent }
                 <p className="tcard__fine">This card represents the customer&apos;s experience. It is not an advertisement, endorsement or paid placement.</p>
               </div>
               <p className="tcard__actions">
-                <Link className="btn btn--signal" href="/write-review/">Score a real experience</Link>
+                <Link
+                  className="btn btn--signal"
+                  href={
+                    selectedSimBrand?.hasPage
+                      ? `/${activeSectorMeta.sectorSlug}/brands/${selectedSimBrand.slug}`
+                      : `/${activeSectorMeta.sectorSlug}`
+                  }
+                >
+                  {selectedSimBrand ? `View ${selectedSimBrand.name} rating` : "Score a real experience"}
+                </Link>
                 <button className="btn btn--navy" type="button" id="tc-copy">Copy TrustCard</button>
                 <button className="btn btn--quiet" type="button" id="tc-again">Rate again</button>
               </p>
@@ -1530,11 +1913,30 @@ export default function HomePageClient({ content }: { content: HomePageContent }
       <section className="section fd" id="founders" aria-labelledby="fd-title">
         <div className="wrap fd__grid">
           <div>
-            <p className="tag tag--onnavy"><span className="dot dot--signal" />Founding 1,000 · 1,000 seats open</p>
-            <h2 id="fd-title" style={{ marginTop: "16px" }}>The index is empty. Seat 1 is yours.</h2>
+            <p className="tag tag--onnavy">
+              <span className="dot dot--signal" />
+              Founding 1,000 · {(1000 - Math.min(1000, founderCount)).toLocaleString("en-IN")} seats open
+              {founderCount > 0 ? ` · ${founderCount} reserved` : ""}
+            </p>
+            <h2 id="fd-title" style={{ marginTop: "16px" }}>
+              {founderCount === 0
+                ? "The index is empty. Seat 1 is yours."
+                : `${founderCount} Founding ${founderCount === 1 ? "seat" : "seats"} filled. Seat ${founderCount + 1} is open.`}
+            </h2>
             <p className="lead">The first 1,000 locked experiences switch the Trust Index on across all industries. The people who start it are recorded as Founders, permanently.</p>
-            <div className="seats" id="seats" aria-hidden="true" />
-            <p className="seats__cap">Each dot is 10 seats. 100 dots. All still empty.</p>
+            <div className="seats" id="seats" aria-hidden="true">
+              {Array.from({ length: 100 }).map((_, idx) => {
+                const filledDots = Math.min(100, founderCount);
+                const cls =
+                  idx < filledDots ? "is-filled" : idx === filledDots ? "is-next" : undefined;
+                return <i key={idx} className={cls} />;
+              })}
+            </div>
+            <p className="seats__cap">
+              {founderCount === 0
+                ? "100 dots on the board. Enter your email to fill the first Founding dot."
+                : `${Math.min(100, founderCount)} of 100 dots filled · ${founderCount} of 1,000 Founding seats reserved.`}
+            </p>
             <ul className="perks">
               <li><svg aria-hidden="true"><use href="#i-check" /></svg><span><b>A permanent Founder badge</b> on your profile and public signals.</span></li>
               <li><svg aria-hidden="true"><use href="#i-check" /></svg><span><b>Priority Trust Alert briefings</b> whenever tracked brands trigger risk spikes.</span></li>
@@ -1545,11 +1947,87 @@ export default function HomePageClient({ content }: { content: HomePageContent }
             <h3>Reserve your Founding seat</h3>
             <p className="s">Takes ten seconds. We message you the day the index opens and when your provider earns its first score.</p>
             <div className="seg seg--navy" id="fd-who" role="radiogroup" aria-label="You are" style={{ marginTop: "18px" }}>
-              <button type="button" role="radio" aria-checked="true" data-v="Buyer">Buyer</button>
-              <button type="button" role="radio" aria-checked="false" data-v="Customer" tabIndex={-1}>Existing Customer</button>
-              <button type="button" role="radio" aria-checked="false" data-v="Aggrieved" tabIndex={-1}>Had a dispute</button>
+              {[
+                { id: "Buyer", label: "Buyer" },
+                { id: "Customer", label: "Existing Customer" },
+                { id: "Aggrieved", label: "Had a dispute" },
+              ].map((r) => (
+                <button
+                  key={r.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={founderRole === r.id}
+                  tabIndex={founderRole === r.id ? 0 : -1}
+                  data-v={r.id}
+                  onClick={() => setFounderRole(r.id)}
+                >
+                  {r.label}
+                </button>
+              ))}
             </div>
-            <div data-lf="founder" data-cta="Reserve My Founding Seat" data-note="Email only. Your name is never shown without your say. Leave any time." />
+
+            {founderSeatReserved !== null ? (
+              <div
+                style={{
+                  marginTop: "18px",
+                  padding: "14px 16px",
+                  borderRadius: "12px",
+                  backgroundColor: "rgba(47, 208, 138, 0.14)",
+                  border: "1px solid rgba(47, 208, 138, 0.45)",
+                  color: "#A7F3D0",
+                  fontSize: "13.5px",
+                  fontWeight: 600,
+                }}
+              >
+                Founding Seat #{founderSeatReserved} reserved for {founderEmail || signedInUser?.email}. We will notify you the day the index opens.
+              </div>
+            ) : (
+              <form className="lf" onSubmit={handleFounderSubmit} noValidate>
+                <div className="lf__row">
+                  <label className="sr-only" htmlFor="lf-founder">Email address</label>
+                  <input
+                    type="email"
+                    id="lf-founder"
+                    name="email"
+                    placeholder="Enter your email address"
+                    autoComplete="email"
+                    value={founderEmail}
+                    onChange={(e) => {
+                      setFounderEmail(e.target.value);
+                      setFounderError("");
+                    }}
+                    required
+                  />
+                  <button
+                    type="submit"
+                    disabled={founderLoading}
+                    style={{
+                      padding: "12px 20px",
+                      backgroundColor: "#FF5A0A",
+                      color: "#06132F",
+                      borderRadius: "9999px",
+                      border: "none",
+                      fontSize: "14px",
+                      fontWeight: 800,
+                      cursor: founderLoading ? "wait" : "pointer",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {founderLoading ? "Reserving..." : "Reserve My Founding Seat"}
+                  </button>
+                </div>
+                {founderError && (
+                  <p style={{ marginTop: "8px", fontSize: "12.5px", color: "#FCA5A5", fontWeight: 600 }}>
+                    {founderError}
+                  </p>
+                )}
+                <small>
+                  {signedInUser
+                    ? `Signed in as ${signedInUser.name} · Email only. Your name is never shown without your say.`
+                    : "Sign in required on submit · Email only. Leave any time."}
+                </small>
+              </form>
+            )}
           </div>
         </div>
       </section>
@@ -1757,6 +2235,31 @@ export default function HomePageClient({ content }: { content: HomePageContent }
           </a>
         </aside>
       )}
+      <SignInPromptModal
+        open={simAuthOpen}
+        actionLabel={
+          selectedSimBrand
+            ? `lock your experience for ${selectedSimBrand.name}`
+            : "lock your experience"
+        }
+        onClose={() => setSimAuthOpen(false)}
+        onSuccess={(_user: PromptUser) => {
+          setSimAuthOpen(false);
+          void submitSimRatingNow();
+        }}
+      />
+      <SignInPromptModal
+        open={founderAuthOpen}
+        actionLabel="reserve your Founding seat"
+        onClose={() => setFounderAuthOpen(false)}
+        onSuccess={(user: PromptUser) => {
+          setFounderAuthOpen(false);
+          setSignedInUser(user);
+          const nextEmail = (founderEmail || user.email || "").trim().toLowerCase();
+          if (nextEmail) setFounderEmail(nextEmail);
+          void submitFounderSeatNow(nextEmail);
+        }}
+      />
     </>
   );
 }

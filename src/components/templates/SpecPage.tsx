@@ -83,6 +83,7 @@ export function SpecPage({ sector, provider, profile, offering, variant, categor
   return (
     <BrandDetailLayout
       entityType="product"
+      entitySlug={offering.slug}
       title={`${offering.name}${variant ? ` - ${variant.name}` : ""}`}
       categoryName={category.name || "Product"}
       categorySlug={category.path.join("/")}

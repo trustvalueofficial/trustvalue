@@ -147,6 +147,37 @@ export function BlogPostClient({ post, category, relatedArticles = [], allArticl
     },
   ]);
 
+  // Load persisted blog comments from TrustScore SQL so recorded comments appear on reload
+  useEffect(() => {
+    let active = true;
+    const slug = (post.slug || "").trim().toLowerCase();
+    if (!slug) return;
+    fetch(`/api/trust-score?slug=${encodeURIComponent(slug)}`, { cache: "no-store" })
+      .then((r) => r.json())
+      .then((json) => {
+        if (!active || !json?.success || !Array.isArray(json?.data?.recentReviews)) return;
+        const dbComments = (json.data.recentReviews as Array<{ authorRef?: string; body?: string; observedAt?: string }>)
+          .filter((rev) => typeof rev.body === "string" && rev.body.trim().length > 0)
+          .map((rev) => ({
+            name: rev.authorRef || "Reader",
+            date: rev.observedAt ? new Date(rev.observedAt).toLocaleDateString() : "Recorded",
+            content: rev.body!.trim(),
+          }));
+        if (dbComments.length > 0) {
+          setComments((prev) => {
+            const seen = new Set(dbComments.map((c) => c.content));
+            return [...dbComments, ...prev.filter((c) => !seen.has(c.content))];
+          });
+        }
+      })
+      .catch(() => {
+        // Non-blocking fallback when offline
+      });
+    return () => {
+      active = false;
+    };
+  }, [post.slug]);
+
   const rawContent = post.content || post.body || "";
   const resolvedCategory = post.sector || post.categorySlug || category || "general";
 
@@ -911,10 +942,38 @@ export function BlogPostClient({ post, category, relatedArticles = [], allArticl
             <BlogFaqSection faqData={post.faqData} />
           ) : null}
 
-          {/* Comments Section */}
+          {/* Comments Section (requires sign-in and records observations to TrustScore SQL) */}
           <BlogDiscussionSection
             comments={comments}
-            onAddComment={({ name, content }) => {
+            onAddComment={async ({ name, content }) => {
+              if (content.trim().length >= 10) {
+                try {
+                  const res = await fetch("/api/trust-score/reviews", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      entitySlug: post.slug,
+                      entityName: post.title,
+                      entityLevel: "CATEGORY",
+                      industry: post.sector || "universal",
+                      body: content.trim(),
+                      authorName: name,
+                    }),
+                  });
+                  if (res.status === 401) {
+                    return false;
+                  }
+                } catch {
+                  // Keep local comment flow non-blocking if network fails
+                }
+              } else {
+                try {
+                  const s = await fetch("/api/auth/otp", { cache: "no-store" }).then((r) => r.json());
+                  if (!s?.user) return false;
+                } catch {
+                  return false;
+                }
+              }
               setComments((prev) => [
                 {
                   name,
@@ -923,6 +982,7 @@ export function BlogPostClient({ post, category, relatedArticles = [], allArticl
                 },
                 ...prev,
               ]);
+              return true;
             }}
           />
 

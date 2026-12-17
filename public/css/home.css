@@ -32,7 +32,7 @@
 /* Founders Section */
 .fd{position:relative;background:var(--ink);color:#fff;overflow:hidden}.fd h2{color:#fff;max-width:18ch}.fd .lead{color:var(--on-navy-2);margin-top:16px}
 .fd__grid{display:grid;gap:40px;grid-template-columns:minmax(0,1fr)}@media(min-width:980px){.fd__grid{grid-template-columns:1.05fr .95fr;gap:72px;align-items:center}}
-.seats{display:grid;grid-template-columns:repeat(20,1fr);gap:5px;margin-top:26px}.seats i{aspect-ratio:1;border-radius:50%;border:1.5px solid rgba(255,255,255,.28)}.seats i:first-child{background:var(--orange);border-color:var(--orange);animation:pulse 2.4s ease-out infinite}
+.seats{display:grid;grid-template-columns:repeat(20,1fr);gap:5px;margin-top:26px}.seats i{aspect-ratio:1;border-radius:50%;border:1.5px solid rgba(255,255,255,.28);transition:background .2s ease,border-color .2s ease}.seats i.is-filled{background:var(--orange);border-color:var(--orange)}.seats i.is-next{background:rgba(255,90,10,.26);border-color:var(--orange);animation:pulse 2.4s ease-out infinite}
 .seats__cap{margin-top:12px;font-size:.8125rem;color:var(--on-navy-3)}
 .perks{margin-top:22px;display:grid;gap:12px}.perks li{display:flex;gap:12px;color:var(--on-navy-2)}.perks svg{flex:none;width:20px;height:20px;color:var(--orange);margin-top:3px}.perks b{color:#fff}
 .fd__card{padding:clamp(22px,3vw,34px);border-radius:var(--r-xl);background:var(--navy-2);border:1px solid var(--line-navy)}.fd__card h3{color:#fff}.fd__card p.s{margin-top:6px;color:var(--on-navy-2);font-size:.9375rem}

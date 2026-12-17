@@ -96,6 +96,7 @@ export function PlanPage({ sector, provider, profile, offering, variant, categor
   return (
     <BrandDetailLayout
       entityType="plan"
+      entitySlug={offering.slug}
       title={`${offering.name}${variant ? ` - ${variant.name}` : ""}`}
       categoryName={category.name || "Term plan"}
       categorySlug={category.path.join("/")}
