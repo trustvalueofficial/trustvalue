@@ -108,12 +108,17 @@ export function BlogDiscussionSection({
 
         {/* Existing comments (scrollable after 3 items) */}
         <div
+          data-lenis-prevent={comments.length > 3 ? true : undefined}
+          data-lenis-prevent-wheel={comments.length > 3 ? true : undefined}
+          data-lenis-prevent-touch={comments.length > 3 ? true : undefined}
           className="flex flex-col gap-2.5 mb-5"
           style={
             comments.length > 3
               ? {
                   maxHeight: "265px",
                   overflowY: "auto",
+                  overscrollBehavior: "contain",
+                  WebkitOverflowScrolling: "touch",
                   paddingRight: "6px",
                   scrollbarWidth: "thin",
                 }

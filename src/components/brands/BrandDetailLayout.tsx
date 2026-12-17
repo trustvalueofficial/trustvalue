@@ -74,7 +74,7 @@ export default function BrandDetailLayout({
   claimSettlementRatio = "98.10%",
   solvencyRatio = "2.12x",
   turnaroundDays = "4.2 days",
-  trustScore = 94.2,
+  trustScore = 50,
   facts,
   warnings,
   newsList,
@@ -138,6 +138,9 @@ export default function BrandDetailLayout({
 
   // Live TrustScore synced from TrustScoreWidget
   const [liveTrustScore, setLiveTrustScore] = useState<number>(trustScore);
+  useEffect(() => {
+    setLiveTrustScore(trustScore);
+  }, [trustScore]);
   const [showRateSection, setShowRateSection] = useState(false);
   const [shareToast, setShareToast] = useState<string | null>(null);
 
@@ -184,13 +187,13 @@ export default function BrandDetailLayout({
                 stroke="#2FD08A"
                 strokeWidth="10"
                 strokeDasharray="251"
-                strokeDashoffset="15"
+                strokeDashoffset={Math.round(251 * (1 - Math.max(0, Math.min(100, liveTrustScore)) / 100))}
                 strokeLinecap="round"
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
               <span className="text-2xl font-extrabold text-white leading-none">{liveTrustScore}</span>
-              <span className="text-[9px] uppercase font-bold text-[#2FD08A] tracking-wider mt-0.5">Top 1%</span>
+              <span className="text-[9px] uppercase font-bold text-[#2FD08A] tracking-wider mt-0.5">Live / 100</span>
             </div>
           </div>
           <div className="text-sm font-extrabold text-white mt-2.5">Category Leader</div>
@@ -212,18 +215,18 @@ export default function BrandDetailLayout({
                 stroke="#FF5A0A"
                 strokeWidth="11"
                 strokeDasharray="314"
-                strokeDashoffset="24"
+                strokeDashoffset={Math.round(314 * (1 - Math.max(0, Math.min(100, liveTrustScore)) / 100))}
                 strokeLinecap="round"
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6">
               <span className="text-[32px] font-black text-white leading-none tracking-tight">{liveTrustScore}</span>
               <span className="text-[9.5px] font-extrabold text-[#2FD08A] mt-1.5 tracking-wider uppercase leading-[1.15] max-w-[84px]">
-                Category Leader
+                Live TrustScore
               </span>
             </div>
           </div>
-          <div className="text-base font-extrabold text-white">Top 1% Verified In Sector</div>
+          <div className="text-base font-extrabold text-white">Verified Customer &amp; Audit Score</div>
           <div className="mt-3 flex flex-wrap justify-center gap-2 max-w-[280px]">
             <span className="px-2.5 py-1 rounded-md bg-white/10 text-xs font-semibold text-white">IRDAI Solvency: {solvencyRatio}</span>
             <span className="px-2.5 py-1 rounded-md bg-white/10 text-xs font-semibold text-white">Claim Speed: {turnaroundDays}</span>
@@ -1028,7 +1031,9 @@ export default function BrandDetailLayout({
                     <span className="text-xs font-bold text-[#0A8754]">/ 100</span>
                   </div>
                   <p className="text-[11px] text-[#5E4100] mt-1.5 leading-snug font-medium">
-                    Ranked #1 in sector. Zero unresolved policyholder complaints.
+                    {liveTrustScore === 50
+                      ? "Average baseline (50/100). Moves up or down with every verified rating."
+                      : "Live score weighted from verified ratings and regulatory audits."}
                   </p>
                 </div>
 

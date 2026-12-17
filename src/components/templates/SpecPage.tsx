@@ -4,7 +4,7 @@ import { paths } from "@/lib/routing";
 import type { TemplateProps } from "./types";
 
 /** Models and SKUs with specifications rendering the 30% / 70% Brand & Specification structure. */
-export function SpecPage({ sector, provider, profile, offering, variant, category, attrs, values }: TemplateProps) {
+export function SpecPage({ sector, provider, profile, offering, variant, category, attrs, values, initialTrustScore = 50 }: TemplateProps) {
   const facts: FactItem[] = attrs
     .filter((a) => a.type !== "list" && values[a.key] !== undefined)
     .map((a) => ({
@@ -95,7 +95,7 @@ export function SpecPage({ sector, provider, profile, offering, variant, categor
       claimSettlementRatio="98.10%"
       solvencyRatio="2.12x"
       turnaroundDays="3.8 days"
-      trustScore={92.5}
+      trustScore={initialTrustScore}
       facts={facts.length ? facts : undefined}
       products={brandProducts.length > 0 ? brandProducts : undefined}
       comparePeers={crossBrandPeers}

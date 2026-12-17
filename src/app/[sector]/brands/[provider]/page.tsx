@@ -4,10 +4,12 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
 import BrandDetailLayout, { BrandProductItem, FactItem } from "@/components/brands/BrandDetailLayout";
 import { getCategory, getOfferingsByProvider, getProvider, getProvidersForSector, getSector, getSectors } from "@/lib/cms";
+import { DEFAULT_AVERAGE_TRUST_SCORE, fetchLiveTrustScore } from "@/lib/trustScore";
 import { paths } from "@/lib/routing";
 import { meta } from "@/lib/seo";
 
 type Props = { params: Promise<{ sector: string; provider: string }> };
+export const dynamic = "force-dynamic";
 export const dynamicParams = true;
 export const generateStaticParams = () =>
   getSectors().flatMap((s) => getProvidersForSector(s.slug).map((p) => ({ sector: s.slug, provider: p.slug })));
@@ -43,7 +45,7 @@ export default async function ProviderPage({ params }: Props) {
   const claimRatio = profile.trust?.["Claim Settlement Ratio"] || "98.10%";
   const solvency = profile.trust?.["IRDAI Solvency Ratio"] || "2.12x";
   const turnaround = profile.trust?.["Turnaround Days"] || "4.2 days";
-  const trustScore = profile.trust?.["Trust Score"] ? parseFloat(profile.trust["Trust Score"]) : 95.0;
+  const trustScore = await fetchLiveTrustScore(provider, DEFAULT_AVERAGE_TRUST_SCORE);
 
   const brandProducts: BrandProductItem[] = offerings.map((o) => {
     const cat = getCategory(s, o.primaryCategory.split("/"));
