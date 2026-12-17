@@ -9,4 +9,5 @@ export interface TemplateProps {
   category: ResolvedCategory;
   attrs: AttributeDef[];
   values: Record<string, AttrValue>;
+  initialTrustScore?: number;
 }

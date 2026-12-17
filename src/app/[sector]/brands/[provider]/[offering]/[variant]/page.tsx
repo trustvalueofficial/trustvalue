@@ -3,8 +3,8 @@ import { OfferingPage, offeringMetadata } from "@/components/OfferingPage";
 import { getOfferings, getSectors } from "@/lib/cms";
 
 type Props = { params: Promise<{ sector: string; provider: string; offering: string; variant: string }> };
+export const dynamic = "force-dynamic";
 export const dynamicParams = false;
-export const revalidate = 3600;
 
 export const generateStaticParams = () =>
   getSectors().flatMap((s) =>

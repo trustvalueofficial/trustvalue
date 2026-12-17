@@ -4,7 +4,7 @@ import { paths } from "@/lib/routing";
 import type { TemplateProps } from "./types";
 
 /** Financial products, subscriptions, tariffs rendering the 30% / 70% Brand & Plan structure. */
-export function PlanPage({ sector, provider, profile, offering, variant, category, attrs, values }: TemplateProps) {
+export function PlanPage({ sector, provider, profile, offering, variant, category, attrs, values, initialTrustScore = 50 }: TemplateProps) {
   // Extract facts from CMS attributes
   const facts: FactItem[] = attrs
     .filter((a) => a.type !== "list" && values[a.key] !== undefined)
@@ -109,7 +109,7 @@ export function PlanPage({ sector, provider, profile, offering, variant, categor
       claimSettlementRatio={claimSettlement}
       solvencyRatio="2.12x"
       turnaroundDays="4.2 days"
-      trustScore={94.2}
+      trustScore={initialTrustScore}
       facts={facts.length ? facts : undefined}
       warnings={warnings && warnings.length ? warnings : undefined}
       faqs={offering.faqs && offering.faqs.length > 0 ? offering.faqs : undefined}

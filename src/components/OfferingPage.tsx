@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getAncestors, getCategory, getOffering, getProvider, getSector, mergeAttributes } from "@/lib/cms";
+import { DEFAULT_AVERAGE_TRUST_SCORE, fetchLiveTrustScore } from "@/lib/trustScore";
 import { paths } from "@/lib/routing";
 import { canonical, isIndexable, meta, schemaType } from "@/lib/seo";
 import { Breadcrumbs } from "./Breadcrumbs";
@@ -35,10 +36,11 @@ export function offeringMetadata(s: string, p: string, o: string, v?: string): M
   return m;
 }
 
-export function OfferingPage({ s, p, o, v }: { s: string; p: string; o: string; v?: string }) {
+export async function OfferingPage({ s, p, o, v }: { s: string; p: string; o: string; v?: string }) {
   const d = load(s, p, o, v);
   if (!d) notFound();
   const { sector, provider, offering, variant, category } = d;
+  const initialTrustScore = await fetchLiveTrustScore(offering.slug, DEFAULT_AVERAGE_TRUST_SCORE);
   const Template = TEMPLATES[category.template];
   const crumbs = [
     { name: "Home", href: paths.home() },
@@ -53,7 +55,7 @@ export function OfferingPage({ s, p, o, v }: { s: string; p: string; o: string; 
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-4">
         <Breadcrumbs items={crumbs} />
       </div>
-      <Template {...d} attrs={category.attributes} />
+      <Template {...d} attrs={category.attributes} initialTrustScore={initialTrustScore} />
       <JsonLd data={{
         "@context": "https://schema.org",
         "@type": schemaType(category.template, sector, category),
