@@ -38,5 +38,5 @@ export const paths = {
   signin: () => "/signin",
   reviews: () => "/reviews",
   rating: () => "/rating",
-  termsAndcondition: () => "/termsandcondition",
+  termsAndcondition: () => "/termsAndcondition",
 };

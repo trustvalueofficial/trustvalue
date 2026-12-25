@@ -63,9 +63,9 @@ export default function Footer() {
               <li><Link href={paths.rating()}>TrustScore Leaderboard</Link></li>
               <li><Link href={paths.reviews()}>Verified Consumer Reviews</Link></li>
               <li><Link href={paths.blog()}>Regulatory &amp; Research Desk</Link></li>
-              <li><Link href={paths.blogPost("insurance", "irdai-3-year-incontestability-rule-explained")}>IRDAI Section 45 Incontestability</Link></li>
-              <li><Link href={paths.blogPost("real-estate", "rera-carpet-area-vs-built-up-guide")}>MahaRERA Carpet Area Standard</Link></li>
-              <li><Link href={paths.blogPost("healthcare", "nabh-cashless-hospital-turnaround-times")}>NABH Cashless Standards</Link></li>
+              <li><Link href={paths.blogCategory("insurance")}>Insurance Research &amp; IRDAI Audits</Link></li>
+              <li><Link href={paths.blogCategory("real-estate")}>Real Estate &amp; RERA Standards</Link></li>
+              <li><Link href={paths.blogCategory("healthcare")}>Healthcare &amp; NABH Telemetry</Link></li>
             </ul>
           </div>
 

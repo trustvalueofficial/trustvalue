@@ -1,0 +1,97 @@
+{
+  "slug": "automobiles",
+  "name": "Automobiles",
+  "icon": "🚗",
+  "description": "Cars, two-wheelers, and EVs compared on real-world range, warranty fairness, and service costs.",
+  "nav": {
+    "providers": "Auto Brands",
+    "categories": "Cars, Two-Wheelers & EVs"
+  },
+  "labels": {
+    "provider": "Maker",
+    "providers": "Makers",
+    "offering": "Model",
+    "offerings": "Models",
+    "variant": "Trim / Variant",
+    "levels": [
+      "Segment",
+      "Body Type"
+    ]
+  },
+  "maxCategoryDepth": 2,
+  "defaultTemplate": "spec",
+  "location": "none",
+  "features": {
+    "reviews": true,
+    "compare": true
+  },
+  "indexing": {
+    "minFieldsToIndex": 5
+  },
+  "watch": "Verify battery degradation clauses, spare-part wait times, and workshop service transparency.",
+  "attributes": [
+    {
+      "key": "ex_showroom_price",
+      "label": "Ex-showroom price",
+      "type": "currency",
+      "comparable": true,
+      "filterable": false,
+      "unit": "₹"
+    },
+    {
+      "key": "fuel_or_powertrain",
+      "label": "Powertrain",
+      "type": "text",
+      "comparable": true,
+      "filterable": true
+    },
+    {
+      "key": "claimed_range_or_mileage",
+      "label": "Range / Mileage",
+      "type": "text",
+      "comparable": true,
+      "filterable": false
+    },
+    {
+      "key": "warranty",
+      "label": "Standard warranty",
+      "type": "text",
+      "comparable": true,
+      "filterable": false
+    }
+  ],
+  "categories": [
+    {
+      "slug": "passenger-cars",
+      "name": "Passenger Cars",
+      "children": [
+        {
+          "slug": "suvs",
+          "name": "SUVs & Crossovers"
+        },
+        {
+          "slug": "electric-cars",
+          "name": "Electric Cars"
+        },
+        {
+          "slug": "hatchbacks",
+          "name": "Hatchbacks & Sedans"
+        }
+      ]
+    },
+    {
+      "slug": "two-wheelers",
+      "name": "Two-Wheelers",
+      "children": [
+        {
+          "slug": "electric-scooters",
+          "name": "Electric Scooters"
+        },
+        {
+          "slug": "motorcycles",
+          "name": "Motorcycles"
+        }
+      ]
+    }
+  ]
+}

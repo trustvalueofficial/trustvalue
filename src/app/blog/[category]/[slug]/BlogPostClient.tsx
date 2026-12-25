@@ -283,20 +283,15 @@ export function BlogPostClient({ post, category, relatedArticles = [], allArticl
       }));
     }
 
-    return [
-      {
-        slug: "rera-carpet-area-vs-built-up-guide",
-        title: "Statutory Real Estate Escrow & Carpet Area Measurement Standards",
-        sector: post.sector || "real-estate",
-        readTime: "7 min read",
-      },
-      {
-        slug: "builder-delay-compensation-rera-act",
-        title: "RERA Section 18: Mandatory Monthly Interest for Delayed Possession",
-        sector: post.sector || "real-estate",
-        readTime: "6 min read",
-      },
-    ].filter((p) => p.slug !== post.slug).slice(0, 2);
+    return allArticles
+      .filter((a) => a.slug !== post.slug)
+      .slice(0, 2)
+      .map((m) => ({
+        slug: m.slug,
+        title: m.title,
+        sector: m.sector,
+        readTime: m.readTime,
+      }));
   }, [allArticles, post]);
 
   // Popular Posts Across the Site
@@ -305,48 +300,13 @@ export function BlogPostClient({ post, category, relatedArticles = [], allArticl
       .filter((a) => a.slug !== post.slug)
       .sort((a, b) => (b.views || 0) - (a.views || 0));
 
-    if (list.length >= 3) {
-      return list.slice(0, 4).map((p) => ({
-        slug: p.slug,
-        title: p.title,
-        sector: p.sector,
-        views: p.views,
-        readTime: p.readTime,
-      }));
-    }
-
-    const defaults = [
-      {
-        slug: "irdai-3-year-incontestability-rule-explained",
-        title: "Section 45 Explained: Why Life Insurers Cannot Reject Claims After 3 Years",
-        sector: "insurance",
-        readTime: "6 min read",
-        views: 4210,
-      },
-      {
-        slug: "rera-carpet-area-vs-built-up-guide",
-        title: "MahaRERA Carpet Area Standard: How to Avoid Paying for Balcony Air",
-        sector: "real-estate",
-        readTime: "8 min read",
-        views: 2980,
-      },
-      {
-        slug: "nabh-cashless-hospital-turnaround-times",
-        title: "Cashless Hospitalization Standards: NABH Discharge Turnarounds",
-        sector: "healthcare",
-        readTime: "5 min read",
-        views: 1845,
-      },
-      {
-        slug: "rbi-banking-ombudsman-upi-recovery",
-        title: "RBI CMS Framework: Reclaiming Disputed UPI & NetBanking Deductions",
-        sector: "banking",
-        readTime: "7 min read",
-        views: 3420,
-      },
-    ];
-
-    return defaults.filter((d) => d.slug !== post.slug).slice(0, 4);
+    return list.slice(0, 4).map((p) => ({
+      slug: p.slug,
+      title: p.title,
+      sector: p.sector,
+      views: p.views,
+      readTime: p.readTime,
+    }));
   }, [allArticles, post]);
 
   // Reading progress

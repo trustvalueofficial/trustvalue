@@ -45,28 +45,31 @@ export const UNIVERSAL_TOP_CATEGORIES = [
   },
 ];
 
-// Popular Guides across all sectors
+// Popular Guides across all sectors (fallback points to verified guide/category hubs)
 export const POPULAR_GUIDES = [
   {
-    slug: "rera-carpet-area-vs-built-up-guide",
-    title: "MahaRERA Carpet Area Standard: How to Avoid Paying for Balcony Super-Builtup",
+    slug: "",
+    href: "/blog/real-estate",
+    title: "Real Estate & MahaRERA Carpet Area Research Hub",
     sector: "real-estate",
     views: 2980,
-    readTime: "8 min read",
+    readTime: "Research Hub",
   },
   {
-    slug: "nabh-cashless-hospital-turnaround-times",
-    title: "Cashless Hospitalization Standards: What NABH Accreditations Mean for Your Discharge",
+    slug: "",
+    href: "/blog/healthcare",
+    title: "Cashless Hospitalization & NABH Turnaround Standards",
     sector: "healthcare",
     views: 1845,
-    readTime: "5 min read",
+    readTime: "Research Hub",
   },
   {
-    slug: "banking-ombudsman-failed-upi-chargeback-timeline",
-    title: "RBI CMS Framework: Reclaiming Disputed UPI & NetBanking Debits Within 48 Hours",
+    slug: "",
+    href: "/blog/banking",
+    title: "Banking & RBI Ombudsman Turnaround Dossiers",
     sector: "banking",
     views: 3420,
-    readTime: "7 min read",
+    readTime: "Research Hub",
   },
 ];
 
@@ -103,6 +106,7 @@ export const DAILY_TOP_BRANDS = [
 
 export interface PopularPostItem {
   slug: string;
+  href?: string;
   title: string;
   sector?: string;
   views?: number;
@@ -225,8 +229,8 @@ export function BlogDiscoverySidebar({
         <div className="flex flex-col gap-2.5">
           {popularPosts.map((pop, idx) => (
             <Link
-              key={pop.slug}
-              href={paths.blogPost(pop.sector || "general", pop.slug)}
+              key={pop.slug || pop.href || idx}
+              href={pop.href || paths.blogPost(pop.sector || "general", pop.slug)}
               className="group flex items-start gap-2.5 p-1.5 rounded-xl hover:bg-[#F8FAFC] transition-all no-underline"
             >
               <span className="w-5 h-5 rounded-md bg-[#EEF2F7] text-[#071B46] font-extrabold text-[10px] flex items-center justify-center shrink-0 mt-0.5">

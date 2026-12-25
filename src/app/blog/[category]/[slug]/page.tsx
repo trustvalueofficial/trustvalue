@@ -1,9 +1,15 @@
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { paths } from "@/lib/routing";
 import { meta } from "@/lib/seo";
 import { getBlog, getBlogs } from "@/lib/cms";
 import { BlogPostClient } from "./BlogPostClient";
+
+const LEGACY_BLOG_SLUG_REDIRECTS: Record<string, string> = {
+  "nabh-cashless-hospital-turnaround-times": "/blog/healthcare",
+  "irdai-3-year-incontestability-rule-explained": "/blog/insurance",
+  "rera-carpet-area-vs-built-up-guide": "/blog/real-estate",
+};
 
 type Props = { params: Promise<{ category: string; slug: string }> };
 
@@ -28,7 +34,13 @@ export default async function BlogPostPage({ params }: Props) {
     getBlog(slug),
     getBlogs(),
   ]);
-  if (!post) notFound();
+  if (!post) {
+    const legacyTarget = LEGACY_BLOG_SLUG_REDIRECTS[slug];
+    if (legacyTarget) {
+      permanentRedirect(legacyTarget);
+    }
+    notFound();
+  }
 
   // Canonical sector redirect if URL sector does not match article's authoritative sector
   if (post.sector && post.sector.toLowerCase() !== category.toLowerCase()) {

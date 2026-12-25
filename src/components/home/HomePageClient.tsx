@@ -1308,7 +1308,7 @@ export default function HomePageClient({
               <div><dt>Sectors mapped</dt><dd>{countSectors}</dd></div>
             </dl>
             <p className="status__cta">
-              <Link className="btn btn--signal" href="/write-review/">Write the first review</Link>
+              <Link className="btn btn--signal" href="/write-review">Write the first review</Link>
               <a href="#explained">How the index works</a>
             </p>
           </aside>
@@ -1398,7 +1398,7 @@ export default function HomePageClient({
 
               {/* Action Buttons */}
               <div className="status-drawer-cta">
-                <Link className="btn btn--signal btn--block" href="/write-review/">
+                <Link className="btn btn--signal btn--block" href="/write-review">
                   Write the first review
                 </Link>
                 <a
@@ -1766,7 +1766,7 @@ export default function HomePageClient({
                 Every brand and every product starts with no score and ten empty signals. The first ten people to rate it publish its first TrustValue Score. No brand pays to be listed, and none can edit what people say.
               </p>
             </div>
-            <Link className="link" href="/brands/">Open the brand directory <svg aria-hidden="true"><use href="#i-arrow" /></svg></Link>
+            <Link className="link" href="/brands">Open the brand directory <svg aria-hidden="true"><use href="#i-arrow" /></svg></Link>
           </header>
           <div className="board">
             <div className="board__bar">
@@ -1826,7 +1826,7 @@ export default function HomePageClient({
               <li className="how__step"><span className="how__n">02</span><h3>Tell us how it went</h3><p>Rate your experience, then add detail on the features that mattered to you.</p></li>
               <li className="how__step"><span className="how__n">03</span><h3>Lock your review</h3><p>It is timestamped and counted in the brand&apos;s score. No business can edit or delete it.</p></li>
             </ol>
-            <p className="how__cta"><Link className="btn btn--signal" href="/write-review/">Review now <span><svg aria-hidden="true"><use href="#i-arrow" /></svg></span></Link></p>
+            <p className="how__cta"><Link className="btn btn--signal" href="/write-review">Review now <span><svg aria-hidden="true"><use href="#i-arrow" /></svg></span></Link></p>
             <p className="how__note">Takes about 5 minutes · Free · No paid influence</p>
           </div>
         </div>
@@ -1845,7 +1845,7 @@ export default function HomePageClient({
             <div className="rv"><div className="rv__top"><span className="tag">Any sector</span><span className="tag">Date locked</span></div><b>Brand and product name</b><div className="rv__bar" /><p>The brand&apos;s public reply sits right below, visible to everyone.</p></div>
             <div className="rv"><div className="rv__top"><span className="tag">Any sector</span><span className="tag">Date locked</span></div><b>Brand and product name</b><div className="rv__bar" /><p>If the problem is fixed, the original review stays and the update is added.</p></div>
           </div>
-          <p className="rvs-cta"><Link className="btn btn--signal" href="/write-review/">Review now</Link><span>Be one of the first 1,000 voices on the record.</span></p>
+          <p className="rvs-cta"><Link className="btn btn--signal" href="/write-review">Review now</Link><span>Be one of the first 1,000 voices on the record.</span></p>
         </div>
       </section>
 
@@ -1865,7 +1865,7 @@ export default function HomePageClient({
             <div className="topic"><h3>Same rules for all</h3><p>Every brand, big or small, is scored by the same published method. No one can buy a better score.</p></div>
             <div className="topic"><h3>Your voice counts</h3><p>One honest experience takes about five minutes and helps the next person decide.</p></div>
           </div>
-          <p className="rvs-cta"><Link className="btn btn--signal" href="/write-review/">Review now</Link><a className="link" href="#constitution">Read the Constitution <svg aria-hidden="true"><use href="#i-arrow" /></svg></a></p>
+          <p className="rvs-cta"><Link className="btn btn--signal" href="/write-review">Review now</Link><a className="link" href="#constitution">Read the Constitution <svg aria-hidden="true"><use href="#i-arrow" /></svg></a></p>
         </div>
       </section>
 
@@ -2112,15 +2112,15 @@ export default function HomePageClient({
               <h2 id="guides-title">Before you buy</h2>
               <p className="lead">Plain-language guides to the decisions that are hard to undo, grouped by the sector you came from.</p>
             </div>
-            <Link className="link" href="/guides/">All guides <svg aria-hidden="true"><use href="#i-arrow" /></svg></Link>
+            <Link className="link" href="/guides">All guides <svg aria-hidden="true"><use href="#i-arrow" /></svg></Link>
           </header>
           <div className="topics">
-            <Link className="topic" href="/guides/insurance/"><h3>Insurance</h3><p>How much cover is enough, what a claim involves, and how to exit a policy you regret.</p></Link>
-            <Link className="topic" href="/guides/banking-and-loans/"><h3>Banking and loans</h3><p>What an interest rate really costs, and what to check before you sign or switch.</p></Link>
-            <Link className="topic" href="/guides/investments/"><h3>Investments</h3><p>Fees, lock-ins, and what past returns do and do not tell you.</p></Link>
-            <Link className="topic" href="/guides/telecom/"><h3>Telecom and broadband</h3><p>Plans, validity and the charges that appear after you sign up.</p></Link>
-            <Link className="topic" href="/guides/automobiles/"><h3>Cars and two-wheelers</h3><p>Warranty terms, service costs and what to ask a dealer.</p></Link>
-            <Link className="topic" href="/guides/reading-reviews/"><h3>Reading a review</h3><p>How to tell a real experience from noise, and how a TrustValue Score is built.</p></Link>
+            <Link className="topic" href="/guides/insurance"><h3>Insurance</h3><p>How much cover is enough, what a claim involves, and how to exit a policy you regret.</p></Link>
+            <Link className="topic" href="/guides/banking-and-loans"><h3>Banking and loans</h3><p>What an interest rate really costs, and what to check before you sign or switch.</p></Link>
+            <Link className="topic" href="/guides/investments"><h3>Investments</h3><p>Fees, lock-ins, and what past returns do and do not tell you.</p></Link>
+            <Link className="topic" href="/guides/telecom"><h3>Telecom and broadband</h3><p>Plans, validity and the charges that appear after you sign up.</p></Link>
+            <Link className="topic" href="/guides/automobiles"><h3>Cars and two-wheelers</h3><p>Warranty terms, service costs and what to ask a dealer.</p></Link>
+            <Link className="topic" href="/guides/reading-reviews"><h3>Reading a review</h3><p>How to tell a real experience from noise, and how a TrustValue Score is built.</p></Link>
           </div>
         </div>
       </section>
@@ -2186,7 +2186,7 @@ export default function HomePageClient({
           <h2 id="north-title">Before you experience anything, check its TrustValue.</h2>
           <p className="lead">And after you&apos;ve experienced it, leave its TrustValue for the next person. That is how a Trust Index gets built: one genuine experience at a time.</p>
           <p className="north__cta">
-            <Link className="btn btn--signal" href="/write-review/">Write the first review</Link>
+            <Link className="btn btn--signal" href="/write-review">Write the first review</Link>
             <a className="btn btn--navy" href="#search" data-focus-search>Search a brand</a>
           </p>
           <img className="north__mascot" src="/brand/north__mascot.webp" alt="" width={365} height={760} loading="lazy" />
@@ -2195,7 +2195,7 @@ export default function HomePageClient({
 
       {/* OVERLAYS */}
       <div className="fab sm:hidden" id="fab">
-        <Link className="btn btn--signal" href="/write-review/">Write the first review</Link>
+        <Link className="btn btn--signal" href="/write-review">Write the first review</Link>
       </div>
       <div className="toast" id="toast" role="status" aria-live="polite" />
       {nudgeOpen && (
