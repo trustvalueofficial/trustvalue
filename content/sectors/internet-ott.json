@@ -1,0 +1,72 @@
+{
+  "slug": "internet-ott",
+  "name": "Internet & OTT",
+  "icon": "🎬",
+  "description": "Streaming subscriptions, ad-tier changes, auto-renewal fairness, and cancellation ease.",
+  "nav": {
+    "providers": "Platforms",
+    "categories": "Streaming & Apps"
+  },
+  "labels": {
+    "provider": "Platform",
+    "providers": "Platforms",
+    "offering": "Subscription",
+    "offerings": "Subscriptions",
+    "variant": "Plan Tier",
+    "levels": [
+      "Category",
+      "Plan Tier"
+    ]
+  },
+  "maxCategoryDepth": 2,
+  "defaultTemplate": "plan",
+  "location": "none",
+  "features": {
+    "reviews": true,
+    "compare": true
+  },
+  "indexing": {
+    "minFieldsToIndex": 4
+  },
+  "watch": "Inspect mandate cancellation friction, 4K screen caps, and mid-cycle ad-tier migrations.",
+  "attributes": [
+    {
+      "key": "annual_price",
+      "label": "Annual price",
+      "type": "currency",
+      "comparable": true,
+      "filterable": false,
+      "unit": "₹"
+    },
+    {
+      "key": "max_resolution",
+      "label": "Max resolution",
+      "type": "text",
+      "comparable": true,
+      "filterable": false
+    },
+    {
+      "key": "concurrent_screens",
+      "label": "Screens",
+      "type": "text",
+      "comparable": true,
+      "filterable": false
+    }
+  ],
+  "categories": [
+    {
+      "slug": "streaming",
+      "name": "Video & Audio Streaming",
+      "children": [
+        {
+          "slug": "video-ott",
+          "name": "Video OTT Subscriptions"
+        },
+        {
+          "slug": "music-streaming",
+          "name": "Music & Podcast Plans"
+        }
+      ]
+    }
+  ]
+}

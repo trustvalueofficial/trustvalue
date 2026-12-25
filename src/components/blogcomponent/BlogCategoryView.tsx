@@ -645,7 +645,7 @@ export function BlogCategoryView({ category, articles, allCategories }: Props) {
                 </p>
               </div>
               <Link
-                href="/write-review/"
+                href="/write-review"
                 style={{
                   display: "inline-flex",
                   alignItems: "center",

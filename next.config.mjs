@@ -8,7 +8,7 @@ const nextConfig = {
     return [
       {
         source: "/termsandcondition/:slug(terms-of-use|review-policy|trustscore-methodology|grievances-corrections|privacy-notice|sources-editorial)",
-        destination: "/termsandcondition",
+        destination: "/termsAndcondition",
         permanent: true,
       },
       {
@@ -29,6 +29,21 @@ const nextConfig = {
       {
         source: "/constitution",
         destination: "/termsAndcondition#level-1",
+        permanent: true,
+      },
+      {
+        source: "/blog/healthcare/nabh-cashless-hospital-turnaround-times",
+        destination: "/blog/healthcare",
+        permanent: true,
+      },
+      {
+        source: "/blog/insurance/irdai-3-year-incontestability-rule-explained",
+        destination: "/blog/insurance",
+        permanent: true,
+      },
+      {
+        source: "/blog/real-estate/rera-carpet-area-vs-built-up-guide",
+        destination: "/blog/real-estate",
         permanent: true,
       },
       {

@@ -322,7 +322,7 @@ export default function Header() {
           kind: "Guide",
           title: a.title,
           sub: "Research Desk",
-          url: `/blog/insurance/irdai-3-year-incontestability-rule-explained`,
+          url: `/guides`,
         });
       }
     });
