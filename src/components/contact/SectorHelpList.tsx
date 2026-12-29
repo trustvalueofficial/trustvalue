@@ -35,7 +35,7 @@ export function SectorHelpList({ cards }: { cards: SectorHelpCard[] }) {
               {card.href && card.linkLabel ? (
                 <>
                   {" · "}
-                  <a href={card.href} target="_blank" rel="noopener noreferrer">{card.linkLabel}</a>
+                  <a href={card.href} target="_blank" rel="nofollow noopener noreferrer">{card.linkLabel}</a>
                 </>
               ) : null}
             </p>

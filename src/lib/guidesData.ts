@@ -72,9 +72,9 @@ export const GUIDE_TOPICS: GuideTopic[] = [
     sectorSlug: "insurance",
     title: "Reading a Review & Understanding TrustScores",
     summary:
-      "How to separate lived customer signals from marketing noise, and how TrustValue computes every score from a 50/100 baseline.",
+      "How to separate lived customer signals from marketing noise, and how TrustValue computes every score from a 40/100 baseline.",
     checklist: [
-      "Every brand starts at an average baseline of 50/100 with no paid placement.",
+      "Every brand starts at an average baseline of 40/100 with no paid placement.",
       "Higher verification weight is given to verified email/policyholder submissions.",
       "Look at confidence level and trend alongside the headline score.",
     ],

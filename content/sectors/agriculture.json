@@ -2,7 +2,7 @@
   "slug": "agriculture",
   "name": "Agriculture",
   "icon": "🚜",
-  "description": "Farm inputs, equipment and services.",
+  "description": "Agri-input, machinery, and cooperative trust index focused on germination guarantees, warranty fulfillment, and statutory crop-insurance transparency.",
   "nav": {
     "providers": "Tractor & Agro OEMs",
     "categories": "Equipment & Seeds"
@@ -28,7 +28,7 @@
   "indexing": {
     "minFieldsToIndex": 6
   },
-  "watch": "Availability is regional. Add a state filter. Farm schemes live in the government sector and are linked here.",
+  "watch": "Preserve batch tags and tax invoices for seeds and fertilizers so statutory compensation claims remain enforceable in case of crop input failure.",
   "attributes": [
     {
       "key": "crop",
@@ -122,5 +122,7 @@
         }
       ]
     }
-  ]
+  ],
+  "oneLiner": "Seed/input authenticity, MSP procurement access, and crop-insurance claim tracking.",
+  "regulator": "Ministry of Agriculture & Farmers' Welfare / State Seed Certification Agencies"
 }

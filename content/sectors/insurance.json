@@ -2,7 +2,7 @@
   "slug": "insurance",
   "name": "Insurance",
   "icon": "🛡️",
-  "description": "Compare life, health and general insurance plans.",
+  "description": "Independent regulatory & claim-settlement index comparing IRDAI-licensed life, health, and general insurers across solvency, grievance turnaround, and real policyholder outcomes.",
   "nav": {
     "providers": "Insurers",
     "categories": "Plan Categories"
@@ -29,7 +29,7 @@
   "indexing": {
     "minFieldsToIndex": 8
   },
-  "watch": "Premium depends on age and cover, so show a range and a calculator, not a fixed price.",
+  "watch": "Premiums and underwriting loadings vary by age, city tier, and disclosed health history—compare claim settlement ratios, incurred claim ratios, and policy wordings before buying.",
   "attributes": [
     {
       "key": "premium",
@@ -162,5 +162,7 @@
     }
   ],
   "lastEditedBy": "Admin",
-  "lastEditedAt": "2026-10-27T16:56:00.700Z"
+  "lastEditedAt": "2026-10-27T16:56:00.700Z",
+  "oneLiner": "Claim settlement audits, solvency buffers, and policyholder protection across life, health, and motor insurers.",
+  "regulator": "IRDAI (Insurance Regulatory and Development Authority of India)"
 }

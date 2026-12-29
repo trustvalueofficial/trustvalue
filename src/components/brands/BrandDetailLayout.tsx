@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import CompareSection, { ComparePeerItem } from "@/components/compare/CompareSection";
 import { TrustScoreWidget } from "@/components/trustscorecomponent";
+import { GoogleRatingBadge } from "./GoogleRatingBadge";
 
 export interface FactItem {
   key: string;
@@ -49,6 +50,21 @@ export interface BrandDetailLayoutProps {
   solvencyRatio?: string;
   turnaroundDays?: string;
   trustScore?: number;
+  googleRating?: number | null;
+  googleRatingCount?: number;
+  googleHeadBranchRating?: number | null;
+  googleHeadBranchReviewCount?: number;
+  googleLocalRating?: number | null;
+  googleLocalReviewCount?: number;
+  googleBranchCount?: number;
+  googleIsThinSample?: boolean;
+  googleMapsUri?: string | null;
+  googleDisplayName?: string | null;
+  googleFormattedAddress?: string | null;
+  googleScope?: "ENTITY" | "BRAND_HEAD_BRANCH" | null;
+  googleBranchLabel?: string | null;
+  trustValueReviewCount?: number;
+  hqHint?: string;
   facts?: FactItem[];
   warnings?: WarningItem[];
   newsList?: NewsItem[];
@@ -74,7 +90,22 @@ export default function BrandDetailLayout({
   claimSettlementRatio = "98.10%",
   solvencyRatio = "2.12x",
   turnaroundDays = "4.2 days",
-  trustScore = 50,
+  trustScore = 40,
+  googleRating = null,
+  googleRatingCount = 0,
+  googleHeadBranchRating = null,
+  googleHeadBranchReviewCount = 0,
+  googleLocalRating = null,
+  googleLocalReviewCount = 0,
+  googleBranchCount = 0,
+  googleIsThinSample = false,
+  googleMapsUri = null,
+  googleDisplayName = null,
+  googleFormattedAddress = null,
+  googleScope = null,
+  googleBranchLabel = null,
+  trustValueReviewCount = 0,
+  hqHint,
   facts,
   warnings,
   newsList,
@@ -136,12 +167,58 @@ export default function BrandDetailLayout({
   const [questionSubmitted, setQuestionSubmitted] = useState(false);
   const [isLiked, setIsLiked] = useState(false);
 
-  // Live TrustScore synced from TrustScoreWidget
+  // Live TrustScore & Google reference synced from TrustScoreWidget
   const [liveTrustScore, setLiveTrustScore] = useState<number>(trustScore);
+  const [liveGoogleRating, setLiveGoogleRating] = useState<number | null>(googleRating);
+  const [liveGoogleCount, setLiveGoogleCount] = useState<number>(googleRatingCount);
+  const [liveHeadBranchRating, setLiveHeadBranchRating] = useState<number | null>(googleHeadBranchRating);
+  const [liveHeadBranchCount, setLiveHeadBranchCount] = useState<number>(googleHeadBranchReviewCount);
+  const [liveLocalRating, setLiveLocalRating] = useState<number | null>(googleLocalRating);
+  const [liveLocalCount, setLiveLocalCount] = useState<number>(googleLocalReviewCount);
+  const [liveGoogleBranches, setLiveGoogleBranches] = useState<number>(googleBranchCount);
+  const [liveGoogleThin, setLiveGoogleThin] = useState<boolean>(googleIsThinSample);
+  const [liveGoogleUri, setLiveGoogleUri] = useState<string | null>(googleMapsUri);
+  const [liveGoogleDisplayName, setLiveGoogleDisplayName] = useState<string | null>(googleDisplayName);
+  const [liveGoogleAddress, setLiveGoogleAddress] = useState<string | null>(googleFormattedAddress);
+  const [liveGoogleScope, setLiveGoogleScope] = useState<"ENTITY" | "BRAND_HEAD_BRANCH" | null>(googleScope);
+  const [liveGoogleBranchLabel, setLiveGoogleBranchLabel] = useState<string | null>(googleBranchLabel);
+  const [liveTvCount, setLiveTvCount] = useState<number>(trustValueReviewCount);
   useEffect(() => {
     setLiveTrustScore(trustScore);
-  }, [trustScore]);
+    setLiveGoogleRating(googleRating);
+    setLiveGoogleCount(googleRatingCount);
+    setLiveHeadBranchRating(googleHeadBranchRating);
+    setLiveHeadBranchCount(googleHeadBranchReviewCount);
+    setLiveLocalRating(googleLocalRating);
+    setLiveLocalCount(googleLocalReviewCount);
+    setLiveGoogleBranches(googleBranchCount);
+    setLiveGoogleThin(googleIsThinSample);
+    setLiveGoogleUri(googleMapsUri);
+    setLiveGoogleDisplayName(googleDisplayName);
+    setLiveGoogleAddress(googleFormattedAddress);
+    setLiveGoogleScope(googleScope);
+    setLiveGoogleBranchLabel(googleBranchLabel);
+    setLiveTvCount(trustValueReviewCount);
+  }, [
+    trustScore,
+    googleRating,
+    googleRatingCount,
+    googleHeadBranchRating,
+    googleHeadBranchReviewCount,
+    googleLocalRating,
+    googleLocalReviewCount,
+    googleBranchCount,
+    googleIsThinSample,
+    googleMapsUri,
+    googleDisplayName,
+    googleFormattedAddress,
+    googleScope,
+    googleBranchLabel,
+    trustValueReviewCount,
+  ]);
+
   const [showRateSection, setShowRateSection] = useState(false);
+  const [aboutExpanded, setAboutExpanded] = useState(false);
   const [shareToast, setShareToast] = useState<string | null>(null);
 
   // Subtle Web Audio chime on card advance
@@ -627,8 +704,8 @@ export default function BrandDetailLayout({
     setIsHolding(false);
   };
 
-  // Facts data
-  const defaultFacts: FactItem[] = facts || [
+  // Facts data (strip internal knowledge-graph IDs from public facts grid)
+  const rawFacts: FactItem[] = facts || [
     { key: "Entry age", val: "18 to 65 years", citation: "1" },
     { key: "Maximum maturity age", val: "85 years", citation: "1" },
     { key: "Claim settlement ratio", val: `${claimSettlementRatio} (FY 2024-25)`, citation: "2" },
@@ -638,6 +715,7 @@ export default function BrandDetailLayout({
     { key: "Free look period", val: "30 days from policy receipt date", citation: "1" },
     { key: "Rider availability", val: "Comprehensive critical illness & accidental disability", citation: "1" },
   ];
+  const defaultFacts: FactItem[] = rawFacts.filter((f) => !/wikidata/i.test(f.key));
 
   // Warning items
   const defaultWarnings: WarningItem[] = warnings || [
@@ -980,23 +1058,42 @@ export default function BrandDetailLayout({
               </div>
             </div>
 
-            {/* Provider Entity Row */}
-            <div className="flex items-center gap-2 py-1.5 sm:py-2">
-              <div className="w-7 h-7 rounded-full bg-[#EEF2F7] border border-[#DCE2EB] text-[#071B46] font-black text-xs flex items-center justify-center flex-shrink-0">
-                {providerName.slice(0, 2).toUpperCase()}
-              </div>
-              <div>
-                <Link
-                  href={`/${sectorSlug}/brands/${providerSlug}`}
-                  className="text-xs sm:text-sm font-extrabold text-[#071B46] hover:text-[#FF5A0A] transition inline-flex items-center gap-1.5"
-                >
-                  <span>{providerName}</span>
-                  <i className="fa-solid fa-circle-check text-[#0A8754] text-[11px]" />
-                </Link>
-                <div className="text-[10px] text-[#667085]">
-                  Audited IRDAI Insurer • Verified Public Records FY 2024-25
+            {/* Provider Entity Row (Left: Provider Identity · Right: Stored Google Maps Rating Box) */}
+            <div className="flex items-center justify-between flex-wrap gap-3 py-1.5 sm:py-2">
+              <div className="flex items-center gap-2">
+                <div className="w-7 h-7 rounded-full bg-[#EEF2F7] border border-[#DCE2EB] text-[#071B46] font-black text-xs flex items-center justify-center flex-shrink-0">
+                  {providerName.slice(0, 2).toUpperCase()}
+                </div>
+                <div>
+                  <Link
+                    href={`/${sectorSlug}/brands/${providerSlug}`}
+                    className="text-xs sm:text-sm font-extrabold text-[#071B46] hover:text-[#FF5A0A] transition inline-flex items-center gap-1.5"
+                  >
+                    <span>{providerName}</span>
+                    <i className="fa-solid fa-circle-check text-[#0A8754] text-[11px]" />
+                  </Link>
+                  <div className="text-[10px] text-[#667085]">
+                    Audited IRDAI Insurer • Verified Public Records FY 2024-25
+                  </div>
                 </div>
               </div>
+
+              <GoogleRatingBadge
+                rating={liveGoogleRating}
+                ratingCount={liveGoogleCount}
+                headBranchRating={liveHeadBranchRating}
+                headBranchReviewCount={liveHeadBranchCount}
+                localRating={liveLocalRating}
+                localReviewCount={liveLocalCount}
+                branchCount={liveGoogleBranches}
+                isThinSample={liveGoogleThin}
+                mapsUri={liveGoogleUri}
+                displayName={liveGoogleDisplayName}
+                formattedAddress={liveGoogleAddress}
+                scope={liveGoogleScope}
+                branchLabel={liveGoogleBranchLabel}
+                providerName={providerName}
+              />
             </div>
 
 
@@ -1031,10 +1128,25 @@ export default function BrandDetailLayout({
                     <span className="text-xs font-bold text-[#0A8754]">/ 100</span>
                   </div>
                   <p className="text-[11px] text-[#5E4100] mt-1.5 leading-snug font-medium">
-                    {liveTrustScore === 50
-                      ? "Average baseline (50/100). Moves up or down with every verified rating."
-                      : "Live score weighted from verified ratings and regulatory audits."}
+                    {liveTrustScore >= 75
+                      ? "High consumer trust backed by verified customer experiences."
+                      : liveTrustScore >= 60
+                        ? "Trusted standing backed by verified customer & public signals."
+                        : liveTrustScore >= 45
+                          ? "Moderate standing reflecting mixed verified customer feedback."
+                          : liveGoogleCount === 0 && liveTvCount === 0
+                            ? "Starting baseline; moves as verified customer ratings arrive."
+                            : "Watch closely; recent verified feedback indicates service friction."}
                   </p>
+                  <div className="mt-2 pt-1.5 border-t border-[#FFAA00]/30 text-[10.5px] font-bold text-[#7A5200]">
+                    {liveGoogleCount > 0 && liveTvCount > 0
+                      ? `${liveGoogleCount.toLocaleString("en-IN")} Google ratings${liveGoogleBranches > 1 ? ` (${liveGoogleBranches} branches)` : ""} · ${liveTvCount} TrustValue`
+                      : liveGoogleCount > 0
+                        ? `Based on ${liveGoogleCount.toLocaleString("en-IN")} Google ratings${liveGoogleBranches > 1 ? ` across ${liveGoogleBranches} branches` : ""}`
+                        : liveTvCount > 0
+                          ? `Based on ${liveTvCount} TrustValue ${liveTvCount === 1 ? "rating" : "ratings"}`
+                          : "0 ratings yet · Average baseline (40/100)"}
+                  </div>
                 </div>
 
                 <div className="bg-white rounded-xl p-3 sm:p-3.5 border border-[#DCE2EB] shadow-sm">
@@ -1082,16 +1194,41 @@ export default function BrandDetailLayout({
                 entityName={entityType === "brand" ? providerName : title}
                 entityLevel={entityType === "brand" ? "BRAND" : "PRODUCT"}
                 industry={sectorSlug}
+                parentSlug={entityType !== "brand" ? providerSlug : undefined}
+                parentName={entityType !== "brand" ? providerName : undefined}
+                hqHint={hqHint}
                 fallbackScore={trustScore}
                 title={`Rate & Review ${entityType === "brand" ? providerName : title}`}
-                onScoreUpdate={(nextScore) => {
+                onScoreUpdate={(nextScore, meta) => {
                   setLiveTrustScore(nextScore);
+                  if (meta) {
+                    if (meta.googleRating !== undefined) setLiveGoogleRating(meta.googleRating ?? null);
+                    if (typeof meta.googleRatingCount === "number") setLiveGoogleCount(meta.googleRatingCount);
+                    if (meta.googleHeadBranchRating !== undefined) {
+                      setLiveHeadBranchRating(meta.googleHeadBranchRating ?? null);
+                    }
+                    if (typeof meta.googleHeadBranchReviewCount === "number") {
+                      setLiveHeadBranchCount(meta.googleHeadBranchReviewCount);
+                    }
+                    if (meta.googleLocalRating !== undefined) setLiveLocalRating(meta.googleLocalRating ?? null);
+                    if (typeof meta.googleLocalReviewCount === "number") {
+                      setLiveLocalCount(meta.googleLocalReviewCount);
+                    }
+                    if (typeof meta.googleBranchCount === "number") setLiveGoogleBranches(meta.googleBranchCount);
+                    if (typeof meta.googleIsThinSample === "boolean") setLiveGoogleThin(meta.googleIsThinSample);
+                    if (meta.googleMapsUri !== undefined) setLiveGoogleUri(meta.googleMapsUri ?? null);
+                    if (meta.googleDisplayName !== undefined) setLiveGoogleDisplayName(meta.googleDisplayName ?? null);
+                    if (meta.googleFormattedAddress !== undefined) setLiveGoogleAddress(meta.googleFormattedAddress ?? null);
+                    if (meta.googleScope !== undefined) setLiveGoogleScope(meta.googleScope ?? null);
+                    if (meta.googleBranchLabel !== undefined) setLiveGoogleBranchLabel(meta.googleBranchLabel ?? null);
+                    if (typeof meta.trustValueReviewCount === "number") setLiveTvCount(meta.trustValueReviewCount);
+                  }
                 }}
               />
             </section>
 
             {/* ========================================================= */}
-            {/* Section 3: About this plan (20px Header)                 */}
+            {/* Section 3: About (300-400w + Read more / Read less)      */}
             {/* ========================================================= */}
             <section id="about" className="py-3.5 sm:py-4 scroll-mt-20 border-b border-[#DCE2EB]">
               <h2
@@ -1100,22 +1237,63 @@ export default function BrandDetailLayout({
                 {entityType === "brand" ? `About ${providerName || title}` : "About this plan"}
               </h2>
 
-              <div className="text-[#46526B] text-xs sm:text-sm leading-relaxed space-y-1.5">
-                {aboutContent && aboutContent.length > 0 ? (
-                  aboutContent.map((para, i) => (
-                    <p key={i}>{para}</p>
-                  ))
-                ) : (
-                  <>
-                    <p>
-                      {title} is a non-linked, non-participating pure risk individual life insurance plan providing direct financial indemnity to nominees in the event of an untimely demise during the active policy term.
-                    </p>
-                    <p>
-                      Unlike endowment policies that mix insurance with sub-par market investments, pure term covers offer the highest sum assured per rupee of premium paid. Claims are paid directly to verified nominees within IRDAI turnaround guidelines.
-                    </p>
-                  </>
-                )}
-              </div>
+              {(() => {
+                const resolvedParas =
+                  aboutContent && aboutContent.length > 0
+                    ? aboutContent
+                    : entityType === "brand"
+                      ? [
+                          summary ||
+                            `${providerName || title} is evaluated on TrustValue for policy transparency, operational responsiveness, and verified customer outcomes.`,
+                          `Starting from a neutral 40/100 baseline, its TrustScore combines real customer ratings, multi-branch 100 km Google Maps signals, and regulatory filings—with zero sponsorships or paid influence.`,
+                        ]
+                      : [
+                          `${title} is a non-linked, non-participating pure risk individual life insurance plan providing direct financial indemnity to nominees in the event of an untimely demise during the active policy term.`,
+                          `Unlike endowment policies that mix insurance with sub-par market investments, pure term covers offer the highest sum assured per rupee of premium paid. Claims are paid directly to verified nominees within IRDAI turnaround guidelines.`,
+                        ];
+
+                const totalWords = resolvedParas.join(" ").trim().split(/\s+/).filter(Boolean).length;
+                const isLongAbout = resolvedParas.length > 1 && totalWords > 115;
+                const visibleParas = isLongAbout && !aboutExpanded ? resolvedParas.slice(0, 1) : resolvedParas;
+
+                return (
+                  <div className="text-[#46526B] text-xs sm:text-sm leading-relaxed space-y-2.5">
+                    {visibleParas.map((para, i) => {
+                      const isTail = i === visibleParas.length - 1;
+                      return (
+                        <p key={i}>
+                          {para}
+                          {isLongAbout && isTail && (
+                            <>
+                              {" "}
+                              <button
+                                type="button"
+                                onClick={() => setAboutExpanded((prev) => !prev)}
+                                style={{
+                                  display: "inline",
+                                  padding: 0,
+                                  margin: 0,
+                                  border: 0,
+                                  backgroundColor: "transparent",
+                                  color: "#FF5A0A",
+                                  fontWeight: 700,
+                                  fontSize: "inherit",
+                                  lineHeight: "inherit",
+                                  cursor: "pointer",
+                                  textDecoration: "underline",
+                                  textUnderlineOffset: "3px",
+                                }}
+                              >
+                                {aboutExpanded ? "Read less" : "... Read more"}
+                              </button>
+                            </>
+                          )}
+                        </p>
+                      );
+                    })}
+                  </div>
+                );
+              })()}
             </section>
 
             {/* ========================================================= */}
@@ -1130,11 +1308,13 @@ export default function BrandDetailLayout({
                 </h2>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E4F4EC] text-[#075E3B] border border-[#B9E6CF] inline-flex items-center gap-1">
                   <i className="fa-solid fa-shield-halved text-[9px]" />
-                  <span>Audited Filings</span>
+                  <span>{sectorSlug === "insurance" ? "Audited Filings" : "Verified Records"}</span>
                 </span>
               </div>
               <p className="text-[11px] text-[#667085] mb-3 leading-snug">
-                From the insurer&apos;s own regulatory filings. Each fact names its source. No commissions or broker markups.
+                {sectorSlug === "insurance"
+                  ? "From the insurer's own regulatory filings. Each fact names its source."
+                  : "From official corporate disclosures & regulatory registries. No commissions or sponsor markups."}
               </p>
 
               {/* Balanced Modern Facts Grid Matrix */}
@@ -1160,7 +1340,7 @@ export default function BrandDetailLayout({
                             <a
                               href={f.val}
                               target="_blank"
-                              rel="noopener noreferrer"
+                              rel="nofollow noopener noreferrer"
                               className="text-[#071B46] hover:text-[#FF5A0A] inline-flex items-center gap-1.5 transition-colors underline-offset-2 hover:underline"
                             >
                               <span>{displayVal}</span>

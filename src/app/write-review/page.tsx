@@ -86,7 +86,7 @@ export default async function WriteReviewPage({
           Share Your Experience
         </h1>
         <p style={{ fontSize: "1rem", color: "#46526B", margin: 0, maxWidth: "65ch" }}>
-          Every verified rating moves the brand&apos;s live TrustScore from its 50/100 baseline. Pick a sector and brand below to lock your experience in seconds.
+          Every verified rating moves the brand&apos;s live TrustScore from its 40/100 baseline. Pick a sector and brand below to lock your experience in seconds.
         </p>
       </div>
 

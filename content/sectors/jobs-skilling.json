@@ -2,7 +2,7 @@
   "slug": "jobs-skilling",
   "name": "Jobs & Skilling",
   "icon": "💼",
-  "description": "Portals, certifications and skilling programs.",
+  "description": "Recruitment platforms and vocational skilling providers evaluated for transparent fee structures, real placement verification, and candidate privacy safeguards.",
   "nav": {
     "providers": "Job Portals",
     "categories": "Certifications"
@@ -28,7 +28,7 @@
   "indexing": {
     "minFieldsToIndex": 6
   },
-  "watch": "Do not model individual job postings. They expire daily and create thin pages. Model portals, certifications and courses.",
+  "watch": "Avoid upfront 'registration' fees promised against guaranteed interviews—verify written refund triggers in writing before enrolling.",
   "attributes": [
     {
       "key": "fees",
@@ -117,5 +117,7 @@
         }
       ]
     }
-  ]
+  ],
+  "oneLiner": "Job-guarantee claim audits, fee-refund fairness, and verified employer authenticity.",
+  "regulator": "NSDC / Ministry of Skill Development & Entrepreneurship"
 }

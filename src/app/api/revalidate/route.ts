@@ -29,7 +29,9 @@ export async function POST(req: NextRequest) {
     } else if (entityType === "sector") {
       if (slug) {
         revalidatePath(`/${slug}`);
+        revalidatePath(`/${slug}/brands`);
       }
+      revalidatePath("/sectors");
       revalidatePath("/");
       (revalidateTag as any)("sectors");
     } else if (entityType === "category") {
@@ -45,10 +47,12 @@ export async function POST(req: NextRequest) {
       (revalidateTag as any)("categories");
     } else if (entityType === "provider") {
       if (slug) {
-        // Providers appear on sector pages and their own brand pages
         revalidatePath(`/brand/${slug}`);
         (revalidateTag as any)(`provider-${slug}`);
       }
+      revalidatePath("/[sector]/brands/[provider]", "page");
+      revalidatePath("/[sector]/brands", "page");
+      revalidatePath("/brands");
       revalidatePath("/");
       (revalidateTag as any)("providers");
     } else if (entityType === "offering") {

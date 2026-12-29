@@ -2,7 +2,7 @@
   "slug": "real-estate",
   "name": "Real Estate",
   "icon": "🏢",
-  "description": "Projects and properties by city.",
+  "description": "Residential and commercial developer audit tracking RERA registration status, possession delay history, carpet-to-super-area ratios, and buyer grievance outcomes.",
   "nav": {
     "providers": "Builders & RERA",
     "categories": "Property Types"
@@ -28,7 +28,7 @@
   "indexing": {
     "minFieldsToIndex": 6
   },
-  "watch": "Location is the primary key. Always route through /in/[city]. Verify the RERA number before indexing.",
+  "watch": "Verify RERA registration ID, sanctioned building plans, and 70% escrow compliance directly on the state RERA portal before paying booking advances.",
   "attributes": [
     {
       "key": "price_range",
@@ -116,5 +116,7 @@
         }
       ]
     }
-  ]
+  ],
+  "oneLiner": "RERA completion timelines, carpet-area honesty, and escrow compliance across builders.",
+  "regulator": "State RERA Authorities (Real Estate Regulatory Authority)"
 }

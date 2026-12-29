@@ -2,7 +2,7 @@
   "slug": "food",
   "name": "Food & Grocery",
   "icon": "🥛",
-  "description": "Packaged food, grocery apps and restaurants.",
+  "description": "Packaged food, grocery, and delivery reliability index combining FSSAI licensing checks, expiry/cold-chain handling, and consumer dispute responsiveness.",
   "nav": {
     "providers": "Food Producers",
     "categories": "Packaged & Fresh"
@@ -28,7 +28,7 @@
   "indexing": {
     "minFieldsToIndex": 6
   },
-  "watch": "Two templates in one sector. Packaged food uses spec. Restaurants use place under the location path.",
+  "watch": "Inspect net weight, ingredient allergen panels, and FSSAI license numbers printed on every package and dark-store fulfillment receipt.",
   "attributes": [
     {
       "key": "ingredients",
@@ -164,5 +164,7 @@
         }
       ]
     }
-  ]
+  ],
+  "oneLiner": "Label accuracy, FSSAI hygiene records, and quick-commerce refund fairness.",
+  "regulator": "FSSAI (Food Safety and Standards Authority of India)"
 }

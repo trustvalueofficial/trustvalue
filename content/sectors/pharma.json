@@ -2,7 +2,7 @@
   "slug": "pharma",
   "name": "Pharma & Pharmacy",
   "icon": "💊",
-  "description": "Medicines by generic salt, plus pharmacies.",
+  "description": "Pharmaceutical and pharmacy trust telemetry tracking CDSCO/Schedule compliance, cold-chain integrity, batch safety alerts, and prescription fulfillment accuracy.",
   "nav": {
     "providers": "Drug Makers",
     "categories": "Generic Salts"
@@ -29,7 +29,7 @@
   "indexing": {
     "minFieldsToIndex": 6
   },
-  "watch": "Many brands share one generic salt. The salt is a category leaf so all brands of it list together.",
+  "watch": "Verify batch expiry, Schedule H/H1 prescription safeguards, and generic molecule composition parity before substituting long-term medications.",
   "attributes": [
     {
       "key": "composition",
@@ -126,5 +126,7 @@
         }
       ]
     }
-  ]
+  ],
+  "oneLiner": "Manufacturing quality recalls, CDSCO compliance, and retail pharmacy fulfillment standards.",
+  "regulator": "CDSCO (Central Drugs Standard Control Organisation) & NPPA"
 }

@@ -4,7 +4,32 @@ import { paths } from "@/lib/routing";
 import type { TemplateProps } from "./types";
 
 /** Financial products, subscriptions, tariffs rendering the 30% / 70% Brand & Plan structure. */
-export function PlanPage({ sector, provider, profile, offering, variant, category, attrs, values, initialTrustScore = 50 }: TemplateProps) {
+export function PlanPage({
+  sector,
+  provider,
+  profile,
+  offering,
+  variant,
+  category,
+  attrs,
+  values,
+  initialTrustScore = 40,
+  initialGoogleRating = null,
+  initialGoogleRatingCount = 0,
+  initialGoogleHeadBranchRating = null,
+  initialGoogleHeadBranchReviewCount = 0,
+  initialGoogleLocalRating = null,
+  initialGoogleLocalReviewCount = 0,
+  initialGoogleBranchCount = 0,
+  initialGoogleIsThinSample = false,
+  initialGoogleMapsUri = null,
+  initialGoogleDisplayName = null,
+  initialGoogleFormattedAddress = null,
+  initialGoogleScope = null,
+  initialGoogleBranchLabel = null,
+  initialTrustValueReviewCount = 0,
+  hqHint,
+}: TemplateProps) {
   // Extract facts from CMS attributes
   const facts: FactItem[] = attrs
     .filter((a) => a.type !== "list" && values[a.key] !== undefined)
@@ -110,6 +135,21 @@ export function PlanPage({ sector, provider, profile, offering, variant, categor
       solvencyRatio="2.12x"
       turnaroundDays="4.2 days"
       trustScore={initialTrustScore}
+      googleRating={initialGoogleRating}
+      googleRatingCount={initialGoogleRatingCount}
+      googleHeadBranchRating={initialGoogleHeadBranchRating}
+      googleHeadBranchReviewCount={initialGoogleHeadBranchReviewCount}
+      googleLocalRating={initialGoogleLocalRating}
+      googleLocalReviewCount={initialGoogleLocalReviewCount}
+      googleBranchCount={initialGoogleBranchCount}
+      googleIsThinSample={initialGoogleIsThinSample}
+      googleMapsUri={initialGoogleMapsUri}
+      googleDisplayName={initialGoogleDisplayName}
+      googleFormattedAddress={initialGoogleFormattedAddress}
+      googleScope={initialGoogleScope}
+      googleBranchLabel={initialGoogleBranchLabel}
+      trustValueReviewCount={initialTrustValueReviewCount}
+      hqHint={hqHint}
       facts={facts.length ? facts : undefined}
       warnings={warnings && warnings.length ? warnings : undefined}
       faqs={offering.faqs && offering.faqs.length > 0 ? offering.faqs : undefined}

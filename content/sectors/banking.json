@@ -2,7 +2,7 @@
   "slug": "banking",
   "name": "Banking & Loans",
   "icon": "🏦",
-  "description": "Accounts, cards and loans from banks and NBFCs.",
+  "description": "Audited banking and credit comparison covering savings, loans, and cards with transparent fee schedules, RBI Ombudsman complaint trends, and borrower service benchmarks.",
   "nav": {
     "providers": "Banks & NBFCs",
     "categories": "Loans & Cards"
@@ -29,7 +29,7 @@
   "indexing": {
     "minFieldsToIndex": 6
   },
-  "watch": "Rates change often. Store a lastVerified date and revalidate frequently.",
+  "watch": "Inspect effective annualised interest (APR), reset frequency, and foreclosure/prepayment clauses alongside headline ROI before signing loan sanction letters.",
   "attributes": [
     {
       "key": "interest_rate",
@@ -133,5 +133,7 @@
         }
       ]
     }
-  ]
+  ],
+  "oneLiner": "Fee transparency, loan spread clarity, and RBI Ombudsman compliance across banks and NBFCs.",
+  "regulator": "RBI (Reserve Bank of India)"
 }

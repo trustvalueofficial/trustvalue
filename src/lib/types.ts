@@ -34,6 +34,8 @@ export interface SectorConfig {
   name: string;
   icon: string;
   description: string;
+  oneLiner?: string;
+  regulator?: string;
   nav: { providers: string; categories: string };
   labels: {
     provider: string; providers: string;
@@ -86,6 +88,8 @@ export interface Provider {
   type: string;
   parentGroup?: string;
   website?: string;
+  headOffice?: string;
+  googlePlaceId?: string;
   sectors: Record<string, ProviderProfile>;
 }
 

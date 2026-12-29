@@ -5,7 +5,7 @@ import { TrustScoreWidget } from "@/components/trustscorecomponent";
 import type { TemplateProps } from "./types";
 
 /** Offerings tied to a place, date or route: projects, routes, courses. */
-export function ListingPage({ sector, provider, profile, offering, variant, attrs, values }: TemplateProps) {
+export function ListingPage({ sector, provider, profile, offering, variant, attrs, values, initialTrustScore = 40, hqHint }: TemplateProps) {
   return (
     <>
       <OfferingHeader offering={offering} variant={variant} sectorSlug={sector.slug} badge={sector.labels.offering} />
@@ -24,6 +24,10 @@ export function ListingPage({ sector, provider, profile, offering, variant, attr
         entityName={offering.name}
         entityLevel="PRODUCT"
         industry={sector.slug}
+        parentSlug={provider.slug}
+        parentName={provider.name}
+        hqHint={hqHint}
+        fallbackScore={initialTrustScore}
         title={`Rate & Review ${offering.name}`}
       />
       <FaqList faqs={offering.faqs} />

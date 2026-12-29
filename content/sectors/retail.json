@@ -2,7 +2,7 @@
   "slug": "retail",
   "name": "Retail & E-commerce",
   "icon": "🛍️",
-  "description": "Fashion, personal care and marketplaces.",
+  "description": "Retail and e-commerce platform index auditing counterfeit screening, open-box return policies, and grievance officer turnaround times under E-Commerce Rules.",
   "nav": {
     "providers": "D2C Brands",
     "categories": "Personal Care"
@@ -28,7 +28,7 @@
   "indexing": {
     "minFieldsToIndex": 6
   },
-  "watch": "SKU volume is huge. Create pages only for products you can add real value to, and keep the rest out of the index.",
+  "watch": "Verify authorized seller credentials and unboxing-video requirements for high-value electronics before completing checkout.",
   "attributes": [
     {
       "key": "size",
@@ -113,5 +113,7 @@
         }
       ]
     }
-  ]
+  ],
+  "oneLiner": "Return/refund fairness, counterfeit controls, and marketplace seller accountability.",
+  "regulator": "Department of Consumer Affairs / CCPA (E-Commerce Rules)"
 }

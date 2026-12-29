@@ -135,7 +135,7 @@ export function WriteReviewClient({
             entityName={activeBrand.name}
             entityLevel="BRAND"
             industry={activeSector.slug}
-            fallbackScore={50}
+            fallbackScore={40}
             title={`Rate & Review ${activeBrand.name}`}
           />
           {activeBrand.hasPage && (

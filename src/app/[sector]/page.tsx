@@ -6,11 +6,13 @@ import { CityPicker } from "@/components/CityPicker";
 import { OfferingCard } from "@/components/OfferingCard";
 import { SectorCard } from "@/components/SectorCard";
 import {
+  fetchLiveProviders,
+  fetchLiveSector,
+  fetchLiveSectors,
   getCategories,
   getChildren,
   getOfferings,
   getOfferingsByProvider,
-  getProvidersForSector,
   getSector,
   getSectors,
 } from "@/lib/cms";
@@ -29,18 +31,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function SectorHub({ params }: Props) {
   const { sector: slug } = await params;
-  const sector = getSector(slug);
+  const [sector, allSectors, allProviders] = await Promise.all([
+    fetchLiveSector(slug),
+    fetchLiveSectors(),
+    fetchLiveProviders(),
+  ]);
   if (!sector) notFound();
 
-  const allSectors = getSectors();
   const allCategories = getCategories(slug);
 
   // Granular segments (level 2 sub-categories) so all segments are present
   const subSegments = allCategories.filter((c) => c.level === 2);
   const displaySegments = subSegments.length > 0 ? subSegments : allCategories;
 
-  // All providers in this sector (29 insurers)
-  const providers = getProvidersForSector(slug);
+  // All providers in this sector
+  const providers = allProviders.filter((p) => slug in p.sectors);
 
   // All audited offerings / products in this sector
   const offerings = getOfferings(slug);
@@ -84,6 +89,11 @@ export default async function SectorHub({ params }: Props) {
           <span>{sector.name}</span>
         </h1>
         <p className="lead">{sector.description}</p>
+        {sector.oneLiner && (
+          <p className="text-xs sm:text-sm text-[#46526B] mt-2 font-medium">
+            {sector.oneLiner}
+          </p>
+        )}
       </div>
 
       {/* ALL SEGMENTS (4 cards per row) */}
@@ -382,7 +392,7 @@ export default async function SectorHub({ params }: Props) {
               key={s.slug}
               sector={s}
               isCurrent={s.slug === slug}
-              providerCount={getProvidersForSector(s.slug).length}
+              providerCount={allProviders.filter((p) => s.slug in p.sectors).length}
               categoryCount={getChildren(s.slug, []).length}
             />
           ))}

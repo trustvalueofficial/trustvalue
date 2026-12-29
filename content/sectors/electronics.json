@@ -2,7 +2,7 @@
   "slug": "electronics",
   "name": "Consumer Electronics",
   "icon": "📱",
-  "description": "Phones, laptops and appliances with full spec compare.",
+  "description": "Consumer electronics and appliance brand index tracking authorized service center turnarounds, out-of-warranty spare costs, and BIS safety certification.",
   "nav": {
     "providers": "Tech Brands",
     "categories": "Smartphones & Laptops"
@@ -28,7 +28,7 @@
   "indexing": {
     "minFieldsToIndex": 6
   },
-  "watch": "The textbook case. Build compare pages here first.",
+  "watch": "Check accidental/liquid damage exclusions, panel warranty terms, and official service-center coverage in your city before purchase.",
   "attributes": [
     {
       "key": "display",
@@ -128,5 +128,7 @@
         }
       ]
     }
-  ]
+  ],
+  "oneLiner": "Warranty turnaround, repairability, BIS safety marks, and spare-part longevity.",
+  "regulator": "BIS (Bureau of Indian Standards) / MeitY / CCPA"
 }

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { getProviders, getProvidersForSector, getSectors } from "@/lib/cms";
+import { fetchLiveProviders, fetchLiveSectors } from "@/lib/cms";
 import { TV_BRANDS } from "@/lib/data/universalData";
 import { getSectorFaIcon } from "@/lib/icons";
 import { paths } from "@/lib/routing";
@@ -34,9 +34,11 @@ const SECTOR_INDEX_SLUGS: Record<string, string> = {
   "17": "government",
 };
 
-export default function AllBrandsDirectoryPage() {
-  const sectors = getSectors();
-  const cmsProviders = getProviders();
+export default async function AllBrandsDirectoryPage() {
+  const [sectors, cmsProviders] = await Promise.all([
+    fetchLiveSectors(),
+    fetchLiveProviders(),
+  ]);
 
   return (
     <div className="page max-w-[1200px] mx-auto px-4 sm:px-6 py-4 sm:py-8">
@@ -72,7 +74,7 @@ export default function AllBrandsDirectoryPage() {
           <span>All Brands &amp; Providers ({cmsProviders.length}+ Audited)</span>
         </h1>
         <p className="lead">
-          Explore verified brand profiles across all {sectors.length} consumer sectors. Every brand starts at an average baseline of 50/100 and moves strictly with verified ratings and regulatory audits.
+          Explore verified brand profiles across all {sectors.length} consumer sectors. Every brand starts at an average baseline of 40/100 and moves strictly with verified ratings and regulatory audits.
         </p>
         <div style={{ display: "flex", gap: "10px", marginTop: "18px", flexWrap: "wrap" }}>
           <Link
@@ -112,7 +114,7 @@ export default function AllBrandsDirectoryPage() {
 
       <div style={{ display: "flex", flexDirection: "column", gap: "40px" }}>
         {sectors.map((sector) => {
-          const liveProviders = getProvidersForSector(sector.slug);
+          const liveProviders = cmsProviders.filter((p) => sector.slug in p.sectors);
           const fallbackTuples = Object.entries(SECTOR_INDEX_SLUGS)
             .filter(([, slug]) => slug === sector.slug)
             .flatMap(([id]) => TV_BRANDS[id] || []);

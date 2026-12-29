@@ -14,7 +14,7 @@ export function SchemePage({ sector, offering, variant, attrs, values }: Templat
       <ListSection title="Steps to apply" items={values.steps} />
       {sector.features.eligibilityChecker && <Section title="Eligibility checker"><p className="muted">Mount your eligibility checker here.</p></Section>}
       <AttributeTable title="Key facts" attrs={attrs.filter((a) => !known.includes(a.key))} values={values} />
-      {link && <Section title="Official link"><a href={link} rel="nofollow noopener">{link}</a></Section>}
+      {link && <Section title="Official link"><a href={link} target="_blank" rel="nofollow noopener noreferrer">{link}</a></Section>}
       <FaqList faqs={offering.faqs} />
       <SourceList sources={offering.sources} />
     </>

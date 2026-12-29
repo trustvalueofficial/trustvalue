@@ -2,7 +2,7 @@
   "slug": "travel",
   "name": "Travel & Transit",
   "icon": "✈️",
-  "description": "Flights, trains and hotels.",
+  "description": "Airlines, rail, bus, and travel-booking platform benchmark covering cancellation refund turnarounds, convenience-fee transparency, and delay compensation.",
   "nav": {
     "providers": "Airlines & Hotels",
     "categories": "Flight Routes"
@@ -28,7 +28,7 @@
   "indexing": {
     "minFieldsToIndex": 6
   },
-  "watch": "Live fares change by the minute. Show typical ranges and link out for live prices.",
+  "watch": "Check fare-bucket cancellation penalties and DGCA statutory refund windows before booking non-refundable itinerary bundles.",
   "attributes": [
     {
       "key": "route",
@@ -116,5 +116,7 @@
         }
       ]
     }
-  ]
+  ],
+  "oneLiner": "Refund timeliness, surge-pricing disclosure, and DGCA passenger-rights compliance.",
+  "regulator": "DGCA / Ministry of Civil Aviation / CCPA"
 }

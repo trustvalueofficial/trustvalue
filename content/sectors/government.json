@@ -2,7 +2,7 @@
   "slug": "government",
   "name": "Government Services",
   "icon": "🏛️",
-  "description": "Schemes, documents and taxes with official sources.",
+  "description": "Public services, ministries, and welfare schemes indexed for documented eligibility rules, DBT disbursement timelines, and citizen grievance redressal.",
   "nav": {
     "providers": "Departments",
     "categories": "Citizen Schemes"
@@ -29,7 +29,7 @@
   "indexing": {
     "minFieldsToIndex": 6
   },
-  "watch": "Always link to the official source and show when it was last verified. Reviews and commercial compare stay off.",
+  "watch": "Apply exclusively through verified `.gov.in` portals and keep application acknowledgement numbers for statutory RTI or CPGRAMS tracking.",
   "attributes": [
     {
       "key": "eligibility",
@@ -129,5 +129,7 @@
         }
       ]
     }
-  ]
+  ],
+  "oneLiner": "Citizen charter SLAs, CPGRAMS resolution speed, and public scheme eligibility clarity.",
+  "regulator": "DARPG / CPGRAMS & Statutory Citizen Charters"
 }
