@@ -246,7 +246,7 @@ export async function fetchLiveProvider(slug: string): Promise<Provider | undefi
   try {
     const res = await fetch(API_CONFIG.backend.endpoints.publicProviderBySlug(slug), {
       cache: "no-store",
-      signal: AbortSignal.timeout(3500),
+      signal: AbortSignal.timeout(6000),
     });
     if (res.ok) {
       const json = await res.json();
