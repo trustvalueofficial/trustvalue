@@ -77,8 +77,14 @@ const loadAll = memo((): Map<string, Loaded> => {
   return map;
 });
 
-export const getSectors = (): SectorConfig[] => [...loadAll().values()].map((l) => l.config);
-export const getSector = (slug: string): SectorConfig | undefined => loadAll().get(slug)?.config;
+export const ACTIVE_SECTOR_SLUGS = new Set(["insurance"]);
+
+export const getSectors = (): SectorConfig[] =>
+  [...loadAll().values()].map((l) => l.config).filter((s) => ACTIVE_SECTOR_SLUGS.has(s.slug));
+export const getSector = (slug: string): SectorConfig | undefined =>
+  ACTIVE_SECTOR_SLUGS.has(slug) ? loadAll().get(slug)?.config : undefined;
+export const getComingSoonSectorMeta = (slug: string): SectorConfig | undefined =>
+  loadAll().get(slug)?.config;
 
 function mergeSqlSector(base: SectorConfig | undefined, row: any): SectorConfig {
   const cfg = row?.config && typeof row.config === "object" ? row.config : {};
@@ -126,17 +132,20 @@ export async function fetchLiveSectors(): Promise<SectorConfig[]> {
       const json = await res.json();
       if (Array.isArray(json.data)) {
         for (const row of json.data) {
-          if (row?.slug) bySlug.set(row.slug, mergeSqlSector(bySlug.get(row.slug), row));
+          if (row?.slug && ACTIVE_SECTOR_SLUGS.has(row.slug)) {
+            bySlug.set(row.slug, mergeSqlSector(bySlug.get(row.slug), row));
+          }
         }
       }
     }
   } catch {
     // Offline fallback to local JSON
   }
-  return [...bySlug.values()];
+  return [...bySlug.values()].filter((s) => ACTIVE_SECTOR_SLUGS.has(s.slug));
 }
 
 export async function fetchLiveSector(slug: string): Promise<SectorConfig | undefined> {
+  if (!ACTIVE_SECTOR_SLUGS.has(slug)) return undefined;
   const local = getSector(slug);
   try {
     const res = await fetch(API_CONFIG.backend.endpoints.publicSectorBySlug(slug), {
@@ -171,12 +180,18 @@ export const getAncestors = (sector: string, p: string[]): ResolvedCategory[] =>
 
 /* ---------------------------------- providers ---------------------------------- */
 
+const hasActiveSector = (p: Provider): boolean =>
+  Object.keys(p.sectors || {}).some((s) => ACTIVE_SECTOR_SLUGS.has(s));
+
 const loadProviders = memo(() => readJson<Provider[]>("providers.json"));
-export const getProviders = () => loadProviders();
-export const getProvider = (slug: string) => loadProviders().find((p) => p.slug === slug);
+export const getProviders = () => loadProviders().filter(hasActiveSector);
+export const getProvider = (slug: string) => {
+  const p = loadProviders().find((item) => item.slug === slug);
+  return p && hasActiveSector(p) ? p : undefined;
+};
 /** Providers that have a ProviderProfile in the given sector. */
 export const getProvidersForSector = (sector: string) =>
-  loadProviders().filter((p) => sector in p.sectors);
+  ACTIVE_SECTOR_SLUGS.has(sector) ? loadProviders().filter((p) => sector in p.sectors) : [];
 
 function mergeSqlProvider(local: Provider | undefined, row: any): Provider {
   const p = row?.profile && typeof row.profile === "object" ? row.profile : {};
@@ -200,7 +215,7 @@ function mergeSqlProvider(local: Provider | undefined, row: any): Provider {
 }
 
 export async function fetchLiveProviders(): Promise<Provider[]> {
-  const local = loadProviders();
+  const local = getProviders();
   const bySlug = new Map(local.map((p) => [p.slug, p]));
   try {
     const res = await fetch(`${API_CONFIG.backend.endpoints.publicProviders}?limit=1000`, {
@@ -211,14 +226,19 @@ export async function fetchLiveProviders(): Promise<Provider[]> {
       const json = await res.json();
       if (Array.isArray(json.data)) {
         for (const row of json.data) {
-          if (row?.slug) bySlug.set(row.slug, mergeSqlProvider(bySlug.get(row.slug), row));
+          if (row?.slug) {
+            const merged = mergeSqlProvider(bySlug.get(row.slug), row);
+            if (hasActiveSector(merged)) {
+              bySlug.set(row.slug, merged);
+            }
+          }
         }
       }
     }
   } catch {
     // Offline fallback
   }
-  return [...bySlug.values()];
+  return [...bySlug.values()].filter(hasActiveSector);
 }
 
 export async function fetchLiveProvider(slug: string): Promise<Provider | undefined> {

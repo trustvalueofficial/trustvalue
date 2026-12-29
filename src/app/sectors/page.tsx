@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { SectorCard } from "@/components/SectorCard";
+import { RequestSectorTrigger } from "@/components/sectors";
 import { fetchLiveSectors, getCategories, getProvidersForSector } from "@/lib/cms";
 import { paths } from "@/lib/routing";
 import { meta } from "@/lib/seo";
@@ -46,17 +47,20 @@ export default async function AllSectorsPage() {
           >
             <i className="fa-solid fa-shapes" />
           </span>
-          <span>All Regulated Consumer Sectors</span>
+          <span>Live Consumer Sector: Insurance</span>
         </h1>
         <p className="lead">
-          Explore all 18 consumer-critical industries mapped with verified statutory records, IRDAI/RBI filings, Ombudsman dispute ratios, and transparent customer telemetry.
+          We are currently focused exclusively on the Insurance sector with verified statutory records, IRDAI filings, and transparent customer telemetry. Other sectors are coming soon.
         </p>
+        <div style={{ marginTop: "16px" }}>
+          <RequestSectorTrigger buttonLabel="Other Sectors Coming Soon — Request a Brand or Rating" />
+        </div>
       </div>
 
       <div className="sector-section-header">
         <div>
-          <h2>Monitored Industry Sectors ({sectors.length})</h2>
-          <p>Four cards per row. Click any sector to view verified segments, providers, and audit metrics.</p>
+          <h2>Active Industry Sector ({sectors.length})</h2>
+          <p>Click Insurance to view verified segments, providers, and live TrustScore metrics.</p>
         </div>
       </div>
 

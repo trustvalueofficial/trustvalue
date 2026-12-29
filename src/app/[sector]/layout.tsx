@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import { getSector } from "@/lib/cms";
+import { ACTIVE_SECTOR_SLUGS, getComingSoonSectorMeta, getSector } from "@/lib/cms";
 import { getSectorFaIcon } from "@/lib/icons";
 import { paths } from "@/lib/routing";
 
@@ -15,8 +15,13 @@ export default async function SectorLayout({
   params: Promise<{ sector: string }>;
 }) {
   const { sector: slug } = await params;
-  const sector = getSector(slug);
+  const isActive = ACTIVE_SECTOR_SLUGS.has(slug);
+  const sector = getSector(slug) ?? getComingSoonSectorMeta(slug);
   if (!sector) notFound();
+
+  if (!isActive) {
+    return <>{children}</>;
+  }
 
   const iconClass = getSectorFaIcon(slug);
 
