@@ -5,12 +5,15 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CityPicker } from "@/components/CityPicker";
 import { OfferingCard } from "@/components/OfferingCard";
 import { SectorCard } from "@/components/SectorCard";
+import { ComingSoonSectorModal } from "@/components/sectors";
 import {
+  ACTIVE_SECTOR_SLUGS,
   fetchLiveProviders,
   fetchLiveSector,
   fetchLiveSectors,
   getCategories,
   getChildren,
+  getComingSoonSectorMeta,
   getOfferings,
   getOfferingsByProvider,
   getSector,
@@ -21,16 +24,47 @@ import { paths } from "@/lib/routing";
 import { meta } from "@/lib/seo";
 
 type Props = { params: Promise<{ sector: string }> };
-export const dynamicParams = false;
+export const dynamicParams = true;
 export const generateStaticParams = () => getSectors().map((s) => ({ sector: s.slug }));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const s = getSector((await params).sector);
+  const { sector: slug } = await params;
+  const s = getSector(slug) ?? getComingSoonSectorMeta(slug);
   return s ? meta(s.name, s.description, paths.sector(s.slug)) : {};
 }
 
 export default async function SectorHub({ params }: Props) {
   const { sector: slug } = await params;
+  if (!ACTIVE_SECTOR_SLUGS.has(slug)) {
+    const upcoming = getComingSoonSectorMeta(slug);
+    const label = upcoming?.name || slug.replace(/-/g, " ").replace(/\b\w/g, (m) => m.toUpperCase());
+    return (
+      <div className="page max-w-[1200px] mx-auto px-4 sm:px-6 py-8">
+        <Breadcrumbs
+          items={[
+            { name: "Home", href: paths.home() },
+            { name: "All Sectors", href: "/sectors" },
+            { name: label, href: paths.sector(slug) },
+          ]}
+        />
+        <div className="mt-6 flex flex-col items-center gap-6">
+          <ComingSoonSectorModal
+            isOpen={true}
+            initialSectorName={label}
+            initialSectorSlug={slug}
+            inline={true}
+          />
+          <Link
+            href="/insurance"
+            className="text-sm font-semibold text-[#2563EB] hover:underline"
+          >
+            ← Browse Live Insurance Sector &amp; Brands
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   const [sector, allSectors, allProviders] = await Promise.all([
     fetchLiveSector(slug),
     fetchLiveSectors(),

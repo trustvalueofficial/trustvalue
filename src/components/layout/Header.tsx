@@ -7,6 +7,7 @@ import { getAllIndustries } from "@/lib/data/industryData";
 import { paths } from "@/lib/routing";
 import { GLOSSARY, ARTICLES, QUESTIONS, TYPES } from "@/lib/prototypeData";
 import { pausePageScroll, resumePageScroll } from "@/components/providers/SmoothScrollProvider";
+import { ComingSoonSectorModal } from "@/components/sectors";
 import { readStoredUser, saveStoredUser } from "@/lib/clientSession";
 
 /** Header "Products & Plans" is hidden for the current phase. Markup is kept so it can be restored. */
@@ -21,26 +22,9 @@ interface SearchResult {
   url: string;
 }
 
-// 18 Regulated Consumer Sectors Catalog
+// Active Regulated Consumer Sectors Catalog (Insurance-only launch phase)
 const SECTORS_LIST = [
-  { id: "insurance", name: "Life Insurance", icon: "fa-shield-halved", count: "26 Brands", url: "/insurance" },
-  { id: "banking", name: "Banking & Loans", icon: "fa-building-columns", count: "12 Banks", url: "/banking" },
-  { id: "investments", name: "Investments", icon: "fa-chart-line", count: "9 Funds", url: "/investments" },
-  { id: "healthcare", name: "Hospital Chains", icon: "fa-hospital", count: "9 Chains", url: "/healthcare" },
-  { id: "pharma", name: "Pharma & Pharmacy", icon: "fa-pills", count: "8 Brands", url: "/pharma" },
-  { id: "telecom", name: "Telecom & Fiber", icon: "fa-tower-broadcast", count: "7 Telcos", url: "/telecom" },
-  { id: "internet-ott", name: "Internet & OTT", icon: "fa-film", count: "7 Platforms", url: "/internet-ott" },
-  { id: "food", name: "Food & Grocery", icon: "fa-bowl-food", count: "8 Brands", url: "/food" },
-  { id: "agriculture", name: "Agriculture", icon: "fa-wheat-awn", count: "8 Brands", url: "/agriculture" },
-  { id: "real-estate", name: "Real Estate", icon: "fa-building", count: "10 Builders", url: "/real-estate" },
-  { id: "utilities", name: "Home & Utilities", icon: "fa-bolt", count: "8 Utilities", url: "/utilities" },
-  { id: "automobiles", name: "Automobile Makers", icon: "fa-car", count: "14 OEMs", url: "/automobiles" },
-  { id: "travel", name: "Travel & Transport", icon: "fa-plane-departure", count: "11 Brands", url: "/travel" },
-  { id: "education", name: "Education & EdTech", icon: "fa-graduation-cap", count: "6 Brands", url: "/education" },
-  { id: "electronics", name: "Consumer Tech", icon: "fa-mobile-screen", count: "12 Brands", url: "/electronics" },
-  { id: "retail", name: "Retail & E-Commerce", icon: "fa-bag-shopping", count: "8 Brands", url: "/retail" },
-  { id: "jobs-skilling", name: "Jobs & Skilling", icon: "fa-briefcase", count: "6 Portals", url: "/jobs-skilling" },
-  { id: "government", name: "Government Services", icon: "fa-landmark", count: "8 Portals", url: "/government" }
+  { id: "insurance", name: "Insurance", icon: "fa-shield-halved", count: "39 Brands", url: "/insurance" },
 ];
 
 const SECTOR_BRANDS_RECORD: Record<string, string[]> = {
@@ -160,6 +144,8 @@ export default function Header() {
 
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
   const [activeBrandSector, setActiveBrandSector] = useState("insurance");
+  const [comingSoonOpen, setComingSoonOpen] = useState(false);
+  const [comingSoonSectorName, setComingSoonSectorName] = useState("");
   const [videoModalOpen, setVideoModalOpen] = useState(false);
   const [videoSector, setVideoSector] = useState("insurance");
   const [videoFileStatus, setVideoFileStatus] = useState<string | null>(null);
@@ -646,23 +632,21 @@ export default function Header() {
             onMouseLeave={handleDropdownMouseLeave}
           >
             <div className="wrap mega-inner">
-              {/* 0. ALL SECTORS FULL WIDTH PANEL */}
+              {/* 0. ACTIVE SECTOR PANEL (Insurance Live + Coming Soon Modal Trigger) */}
               {activeMenu === "sectors" && (
                 <div className="mega-panel-content">
                   <div className="mega-head-bar">
                     <div className="mega-head-title">
-                      <h3>All 18 Regulated Consumer Sectors</h3>
-                      <span>Select any industry to browse verified audits, statutory ratios, and pricing transparency</span>
+                      <h3>Active Sector: Insurance</h3>
+                      <span>We are currently focused exclusively on Insurance audits. Other sectors are coming soon.</span>
                     </div>
                   </div>
 
                   <div className="sector-category-grid">
-                    {/* Cluster 1: Money & Financial Protection */}
                     <div className="sector-cluster">
                       <div className="sector-cluster-head">
-                        <i className="fa-solid fa-vault mr-1" aria-hidden="true" /> Money &amp; Protection
+                        <i className="fa-solid fa-shield-halved mr-1" aria-hidden="true" /> Live Now
                       </div>
-
                       <Link className="sector-item-card" href="/insurance" onClick={() => setActiveMenu(null)}>
                         <div className="sector-item-icon" style={{ color: "#2563EB", background: "#EFF6FF" }}>
                           <i className="fa-solid fa-shield-halved" aria-hidden="true" />
@@ -672,141 +656,50 @@ export default function Header() {
                             <span>Insurance</span>
                             <span className="sector-status-pill pill--live">Live Audit</span>
                           </div>
-                          <div className="sector-item-sub">Term, health, motor, travel · 26 Insurers</div>
-                        </div>
-                      </Link>
-
-                      <Link className="sector-item-card" href="/banking" onClick={() => setActiveMenu(null)}>
-                        <div className="sector-item-icon" style={{ color: "#0D9488", background: "#F0FDFA" }}>
-                          <i className="fa-solid fa-building-columns" aria-hidden="true" />
-                        </div>
-                        <div className="sector-item-body">
-                          <div className="sector-item-title">
-                            <span>Banking &amp; Loans</span>
-                            <span className="sector-status-pill pill--vote">Next to Open</span>
-                          </div>
-                          <div className="sector-item-sub">Savings, credit cards, home &amp; personal loans</div>
-                        </div>
-                      </Link>
-
-                      <Link className="sector-item-card" href="/investments" onClick={() => setActiveMenu(null)}>
-                        <div className="sector-item-icon" style={{ color: "#7C3AED", background: "#FAF5FF" }}>
-                          <i className="fa-solid fa-chart-line" aria-hidden="true" />
-                        </div>
-                        <div className="sector-item-body">
-                          <div className="sector-item-title">
-                            <span>Investments</span>
-                            <span className="sector-status-pill pill--vote">Pledge Vote</span>
-                          </div>
-                          <div className="sector-item-sub">Mutual funds, stocks, NPS, corporate FDs</div>
+                          <div className="sector-item-sub">Term, health, motor, travel · Verified Insurers</div>
                         </div>
                       </Link>
                     </div>
 
-                    {/* Cluster 2: Health & Life Essentials */}
                     <div className="sector-cluster">
                       <div className="sector-cluster-head">
-                        <i className="fa-solid fa-heart-pulse mr-1" aria-hidden="true" /> Health &amp; Everyday Life
+                        <i className="fa-solid fa-clock mr-1" aria-hidden="true" /> Coming Soon
                       </div>
-
-                      <Link className="sector-item-card" href="/healthcare" onClick={() => setActiveMenu(null)}>
-                        <div className="sector-item-icon" style={{ color: "#E11D48", background: "#FFF1F2" }}>
-                          <i className="fa-solid fa-hospital" aria-hidden="true" />
+                      <button
+                        type="button"
+                        className="sector-item-card"
+                        onClick={() => {
+                          setActiveMenu(null);
+                          setComingSoonSectorName("Banking, Healthcare & More");
+                          setComingSoonOpen(true);
+                        }}
+                        style={{ textAlign: "left", width: "100%", padding: "12px", backgroundColor: "#F8FAFC", borderRadius: "12px", cursor: "pointer" }}
+                      >
+                        <div className="sector-item-icon" style={{ color: "#D97706", background: "#FEF3C7" }}>
+                          <i className="fa-solid fa-wand-magic-sparkles" aria-hidden="true" />
                         </div>
                         <div className="sector-item-body">
                           <div className="sector-item-title">
-                            <span>Healthcare</span>
-                            <span className="sector-status-pill pill--vote">1,000 Signals</span>
+                            <span>Other Sectors Coming Soon</span>
+                            <span className="sector-status-pill pill--vote">Request Brand</span>
                           </div>
-                          <div className="sector-item-sub">Hospitals, diagnostics, cashless turnarounds</div>
+                          <div className="sector-item-sub">Drop a brand query &amp; vote to increase or decrease its rating</div>
                         </div>
-                      </Link>
-
-                      <Link className="sector-item-card" href="/pharma" onClick={() => setActiveMenu(null)}>
-                        <div className="sector-item-icon" style={{ color: "#D97706", background: "#FFFBEB" }}>
-                          <i className="fa-solid fa-pills" aria-hidden="true" />
-                        </div>
-                        <div className="sector-item-body">
-                          <div className="sector-item-title">
-                            <span>Pharma &amp; Pharmacy</span>
-                            <span className="sector-status-pill pill--vote">Pledge Vote</span>
-                          </div>
-                          <div className="sector-item-sub">Medicines, generics, online pharmacies</div>
-                        </div>
-                      </Link>
-
-                      <Link className="sector-item-card" href="/food" onClick={() => setActiveMenu(null)}>
-                        <div className="sector-item-icon" style={{ color: "#059669", background: "#ECFDF5" }}>
-                          <i className="fa-solid fa-basket-shopping" aria-hidden="true" />
-                        </div>
-                        <div className="sector-item-body">
-                          <div className="sector-item-title">
-                            <span>Food &amp; Grocery</span>
-                            <span className="sector-status-pill pill--vote">Pledge Vote</span>
-                          </div>
-                          <div className="sector-item-sub">Packaged foods, quick commerce, quality tests</div>
-                        </div>
-                      </Link>
-                    </div>
-
-                    {/* Cluster 3: Mobility & Housing */}
-                    <div className="sector-cluster">
-                      <div className="sector-cluster-head">
-                        <i className="fa-solid fa-car mr-1" aria-hidden="true" /> Mobility, Housing &amp; Infra
-                      </div>
-
-                      <Link className="sector-item-card" href="/automobiles" onClick={() => setActiveMenu(null)}>
-                        <div className="sector-item-icon" style={{ color: "#2563EB", background: "#EFF6FF" }}>
-                          <i className="fa-solid fa-car" aria-hidden="true" />
-                        </div>
-                        <div className="sector-item-body">
-                          <div className="sector-item-title">
-                            <span>Automobiles</span>
-                            <span className="sector-status-pill pill--vote">Opens 4th</span>
-                          </div>
-                          <div className="sector-item-sub">Cars, EVs, safety crash ratings (B-NCAP)</div>
-                        </div>
-                      </Link>
-
-                      <Link className="sector-item-card" href="/real-estate" onClick={() => setActiveMenu(null)}>
-                        <div className="sector-item-icon" style={{ color: "#EA580C", background: "#FFF7ED" }}>
-                          <i className="fa-solid fa-city" aria-hidden="true" />
-                        </div>
-                        <div className="sector-item-body">
-                          <div className="sector-item-title">
-                            <span>Real Estate</span>
-                            <span className="sector-status-pill pill--vote">RERA Audits</span>
-                          </div>
-                          <div className="sector-item-sub">Housing projects, possession dates, carpet area</div>
-                        </div>
-                      </Link>
-
-                      <Link className="sector-item-card" href="/telecom" onClick={() => setActiveMenu(null)}>
-                        <div className="sector-item-icon" style={{ color: "#0284C7", background: "#F0F9FF" }}>
-                          <i className="fa-solid fa-tower-broadcast" aria-hidden="true" />
-                        </div>
-                        <div className="sector-item-body">
-                          <div className="sector-item-title">
-                            <span>Telecom &amp; Fiber</span>
-                            <span className="sector-status-pill pill--vote">Opens 3rd</span>
-                          </div>
-                          <div className="sector-item-sub">Prepaid, 5G coverage, broadband latency</div>
-                        </div>
-                      </Link>
+                      </button>
                     </div>
                   </div>
 
                   <div className="mega-panel-foot">
                     <span className="mega-panel-foot-text">
-                      Explore all 18 regulated consumer sectors with statutorily indexed audits &amp; Ombudsman metrics.
+                      Looking for a brand outside Insurance? Submit it now to queue its TrustScore.
                     </span>
                     <div className="mega-panel-foot-links">
                       <Link
                         className="btn btn-primary btn-sm"
-                        href="/sectors"
+                        href="/insurance"
                         onClick={() => setActiveMenu(null)}
                       >
-                        Explore All Sectors
+                        Explore Insurance
                       </Link>
                     </div>
                   </div>
@@ -2726,6 +2619,11 @@ export default function Header() {
           </form>
         </div>
       </div>
+      <ComingSoonSectorModal
+        isOpen={comingSoonOpen}
+        onClose={() => setComingSoonOpen(false)}
+        initialSectorName={comingSoonSectorName}
+      />
     </>
   );
 }

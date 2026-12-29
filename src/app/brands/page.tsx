@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { RequestSectorTrigger } from "@/components/sectors";
 import { fetchLiveProviders, fetchLiveSectors } from "@/lib/cms";
 import { TV_BRANDS } from "@/lib/data/universalData";
 import { getSectorFaIcon } from "@/lib/icons";
@@ -71,12 +72,12 @@ export default async function AllBrandsDirectoryPage() {
           >
             <i className="fa-solid fa-layer-group" />
           </span>
-          <span>All Brands &amp; Providers ({cmsProviders.length}+ Audited)</span>
+          <span>Insurance Brands &amp; Providers ({cmsProviders.length}+ Audited)</span>
         </h1>
         <p className="lead">
-          Explore verified brand profiles across all {sectors.length} consumer sectors. Every brand starts at an average baseline of 40/100 and moves strictly with verified ratings and regulatory audits.
+          Explore verified brand profiles in the Insurance sector. Every brand starts at an average baseline of 40/100 and moves strictly with verified ratings, Google branch telemetry, and regulatory audits.
         </p>
-        <div style={{ display: "flex", gap: "10px", marginTop: "18px", flexWrap: "wrap" }}>
+        <div style={{ display: "flex", gap: "10px", marginTop: "18px", flexWrap: "wrap", alignItems: "center" }}>
           <Link
             href="/write-review"
             style={{
@@ -95,6 +96,7 @@ export default async function AllBrandsDirectoryPage() {
             <i className="fa-solid fa-star" aria-hidden="true" />
             <span>Rate a Brand</span>
           </Link>
+          <RequestSectorTrigger buttonLabel="Request Brand in Upcoming Sector" />
           <Link
             href={paths.sectors()}
             style={{
@@ -107,7 +109,7 @@ export default async function AllBrandsDirectoryPage() {
               textDecoration: "none",
             }}
           >
-            Browse All Sectors
+            Browse Insurance Sector
           </Link>
         </div>
       </div>
