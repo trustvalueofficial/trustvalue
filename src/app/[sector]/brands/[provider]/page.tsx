@@ -4,6 +4,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
 import BrandDetailLayout, { BrandProductItem, FactItem } from "@/components/brands/BrandDetailLayout";
 import { fetchLiveProvider, fetchLiveSector, getCategory, getOfferingsByProvider, getProvider, getProvidersForSector, getSector, getSectors } from "@/lib/cms";
+import { fetchLiveNewsFallback } from "@/lib/news";
 import { DEFAULT_AVERAGE_TRUST_SCORE, extractProviderHqHint, fetchLiveTrustScoreData } from "@/lib/trustScore";
 import { paths } from "@/lib/routing";
 import { meta } from "@/lib/seo";
@@ -52,14 +53,19 @@ export default async function ProviderPage({ params }: Props) {
   const turnaround = profile.trust?.["Turnaround Days"] || "4.2 days";
   const hqHint = extractProviderHqHint(p, profile);
 
-  const liveScoreData = await fetchLiveTrustScoreData(provider, {
-    name: p.name,
-    level: "BRAND",
-    industry: s,
-    hqHint,
-    googlePlaceId: p.googlePlaceId,
-    fallbackScore: DEFAULT_AVERAGE_TRUST_SCORE,
-  });
+  const [liveScoreData, fallbackNews] = await Promise.all([
+    fetchLiveTrustScoreData(provider, {
+      name: p.name,
+      level: "BRAND",
+      industry: s,
+      hqHint,
+      googlePlaceId: p.googlePlaceId,
+      fallbackScore: DEFAULT_AVERAGE_TRUST_SCORE,
+    }),
+    profile.newsList && profile.newsList.length > 0
+      ? Promise.resolve(profile.newsList)
+      : fetchLiveNewsFallback(p.name, s, 4),
+  ]);
 
   const brandProducts: BrandProductItem[] = offerings.map((o) => {
     const cat = getCategory(s, o.primaryCategory.split("/"));
@@ -146,7 +152,7 @@ export default async function ProviderPage({ params }: Props) {
           (f) => !/wikidata/i.test(f.key),
         )}
         warnings={profile.warnings}
-        newsList={profile.newsList}
+        newsList={fallbackNews}
         aboutContent={profile.aboutContent}
         faqs={profile.faqs}
         products={brandProducts}
