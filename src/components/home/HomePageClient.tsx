@@ -547,7 +547,12 @@ export default function HomePageClient({
       const shown = open || q ? l : l.slice(0, LIM);
       bp.innerHTML = shown.length ? shown.map((p) => {
         const secSlug = SECTOR_SLUGS[p[0]] || "insurance";
-        return `<li><a class="plate" href="/${secSlug}" title="${esc(p[1] + " " + p[2])}"><span class="plate__reg">${esc(mono(p[2]))}</span><span><span class="plate__name">${esc(p[2])}</span><span class="plate__sub">${esc(p[1])} · ${esc(p[3])}</span></span><span class="plate__state">Early signals</span></a></li>`;
+        const isInsurance = secSlug === "insurance";
+        const stateLabel = isInsurance ? "Live audit" : "Coming soon";
+        const stateStyle = isInsurance
+          ? ' style="color:#047857;background:#ECFDF5;border-radius:999px;padding:2px 8px;font-weight:700;"'
+          : ' style="color:#B45309;background:#FEF3C7;border-radius:999px;padding:2px 8px;font-weight:700;"';
+        return `<li><a class="plate" href="/${secSlug}" title="${esc(p[1] + " " + p[2])}"><span class="plate__reg">${esc(mono(p[2]))}</span><span><span class="plate__name">${esc(p[2])}</span><span class="plate__sub">${esc(p[1])} · ${esc(p[3])}</span></span><span class="plate__state"${stateStyle}>${stateLabel}</span></a></li>`;
       }).join("") : '<li><p class="search__empty">Products for this sector are being added. Switch to Brands to rate the brand now.</p></li>';
       const w = $("#brand-more-wrap");
       if (w) w.hidden = open || !!q || l.length <= LIM;
@@ -565,7 +570,13 @@ export default function HomePageClient({
       const shown = open || q ? l : l.slice(0, LIM);
       bp.innerHTML = shown.length ? shown.map((o) => {
         const secSlug = SECTOR_SLUGS[o.s[0]] || "insurance";
-        return `<li><a class="plate" href="/${secSlug}/brands/${o.b[2]}" title="${esc(o.b[0])}"><span class="plate__reg">${esc(mono(o.b[0]))}</span><span><span class="plate__name">${esc(o.b[0])}</span><span class="plate__sub">${esc(o.b[1])}${cur === "all" ? " · " + esc(o.s[2]) : ""}</span></span><span class="plate__state">Early signals</span></a></li>`;
+        const isInsurance = secSlug === "insurance";
+        const href = isInsurance ? `/insurance/brands/${o.b[2]}` : `/${secSlug}`;
+        const stateLabel = isInsurance ? "Live audit" : "Coming soon";
+        const stateStyle = isInsurance
+          ? ' style="color:#047857;background:#ECFDF5;border-radius:999px;padding:2px 8px;font-weight:700;"'
+          : ' style="color:#B45309;background:#FEF3C7;border-radius:999px;padding:2px 8px;font-weight:700;"';
+        return `<li><a class="plate" href="${href}" title="${esc(o.b[0])}"><span class="plate__reg">${esc(mono(o.b[0]))}</span><span><span class="plate__name">${esc(o.b[0])}</span><span class="plate__sub">${esc(o.b[1])}${cur === "all" ? " · " + esc(o.s[2]) : ""}</span></span><span class="plate__state"${stateStyle}>${stateLabel}</span></a></li>`;
       }).join("") : '<li><p class="search__empty">No brand matches that. <a href="/insurance">Browse insurance sector</a>.</p></li>';
       const w = $("#brand-more-wrap");
       if (w) w.hidden = open || !!q || l.length <= LIM;

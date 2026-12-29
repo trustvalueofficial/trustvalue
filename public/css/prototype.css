@@ -2583,6 +2583,8 @@ html.tv-menu-open body {
 .brands-stage {
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
 }
 .brands-stage-header {
   display: flex;
@@ -2596,6 +2598,7 @@ html.tv-menu-open body {
   column-gap: 16px;
   row-gap: 6px;
   max-height: 400px;
+  overflow-x: hidden;
   overflow-y: auto;
 }
 @media (max-width: 1080px) {
