@@ -10,8 +10,16 @@ export async function GET(req: NextRequest) {
     );
   }
 
+  const forward = new URLSearchParams();
+  for (const key of ["name", "level", "industry", "parentSlug", "parentName", "hqHint", "googlePlaceId", "sync"] as const) {
+    const val = req.nextUrl.searchParams.get(key);
+    if (val && val.trim()) forward.set(key, val.trim());
+  }
+  const qs = forward.toString();
+  const targetUrl = `${API_CONFIG.backend.endpoints.trustScoreBySlug(slug)}${qs ? `?${qs}` : ""}`;
+
   try {
-    const res = await fetch(API_CONFIG.backend.endpoints.trustScoreBySlug(slug), {
+    const res = await fetch(targetUrl, {
       cache: "no-store",
       signal: AbortSignal.timeout(API_CONFIG.cms.timeouts.defaultMs),
     });
@@ -19,7 +27,13 @@ export async function GET(req: NextRequest) {
     if (res.status === 404) {
       return NextResponse.json({
         success: true,
-        data: { entity: null, snapshot: null, recentReviews: [] },
+        data: {
+          entity: null,
+          snapshot: null,
+          recentReviews: [],
+          google: null,
+          trustValueReviewCount: 0,
+        },
       });
     }
 
@@ -29,7 +43,13 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(
       {
         success: true,
-        data: { entity: null, snapshot: null, recentReviews: [] },
+        data: {
+          entity: null,
+          snapshot: null,
+          recentReviews: [],
+          google: null,
+          trustValueReviewCount: 0,
+        },
       },
       { status: 200 }
     );

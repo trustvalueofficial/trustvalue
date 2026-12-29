@@ -2,11 +2,11 @@
 .subnav { display:flex; align-items:center; padding:10px 0; border-bottom:1px solid #DCE2EB; background:#fff; }
 .pill { display:inline-flex; align-items:center; gap:8px; background:#FF5A0A; color:#06132F !important; padding:6px 16px; border-radius:999px; font-weight:700; font-size:0.875rem; text-decoration:none; transition:all 0.15s ease; }
 .pill:hover { text-decoration:none; background:#FF6E26; transform:translateY(-1px); }
-.page { max-width: 1200px; margin: 0 auto; padding: 20px 16px; }
+.page { width: 100%; max-width: 1200px; margin: 0 auto; padding: 20px 16px; }
 @media (min-width: 640px) {
   .page { padding: 24px 24px; }
 }
-.crumbs { font-size:14px; color:#667085; margin-bottom:12px; }
+.crumbs { width: 100%; font-size:14px; color:#667085; margin-bottom:12px; }
 
 /* 4 cards in one row on desktop layout */
 .grid-4, .sectors-grid-4 {

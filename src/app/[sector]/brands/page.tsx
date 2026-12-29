@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { getOfferingsByProvider, getProvidersForSector, getSector, getSectors } from "@/lib/cms";
+import { fetchLiveProviders, fetchLiveSector, getOfferingsByProvider, getSector, getSectors } from "@/lib/cms";
 import { getSectorFaIcon } from "@/lib/icons";
 import { paths } from "@/lib/routing";
 import { meta } from "@/lib/seo";
@@ -18,9 +18,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProvidersPage({ params }: Props) {
   const { sector: slug } = await params;
-  const sector = getSector(slug);
+  const [sector, allProviders] = await Promise.all([
+    fetchLiveSector(slug),
+    fetchLiveProviders(),
+  ]);
   if (!sector) notFound();
-  const providers = getProvidersForSector(slug);
+  const providers = allProviders.filter((p) => slug in p.sectors);
   const sectorIconClass = getSectorFaIcon(slug);
 
   // Split brands into 2 sections for Insurance (Life vs General & Health)

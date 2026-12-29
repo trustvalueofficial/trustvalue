@@ -2,7 +2,7 @@
   "slug": "investments",
   "name": "Investments",
   "icon": "📈",
-  "description": "Mutual funds, stocks and fixed-income options.",
+  "description": "Objective evaluation of fixed-income, mutual funds, bonds, and wealth products grounded in SEBI disclosure rules, expense drag, and lock-in liquidity.",
   "nav": {
     "providers": "AMCs & Brokers",
     "categories": "Mutual Funds & Stocks"
@@ -28,7 +28,7 @@
   "indexing": {
     "minFieldsToIndex": 6
   },
-  "watch": "A stock is a company, not a branded product. Model each listed stock as an offering whose provider is the issuing company.",
+  "watch": "Verify total expense ratios (TER), exit loads, credit ratings, and tax treatment relative to post-inflation return goals rather than trailing past performance alone.",
   "attributes": [
     {
       "key": "returns_3y",
@@ -125,5 +125,7 @@
         }
       ]
     }
-  ]
+  ],
+  "oneLiner": "Expense ratio audits, lock-in disclosures, and SEBI-regulated product comparisons.",
+  "regulator": "SEBI (Securities and Exchange Board of India) / RBI"
 }

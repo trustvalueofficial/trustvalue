@@ -2,7 +2,7 @@
   "slug": "utilities",
   "name": "Home & Utilities",
   "icon": "⚡",
-  "description": "Electricity, gas and solar by state or city.",
+  "description": "Electricity, piped gas, water, and home utility service index monitoring tariff transparency, security deposit interest, and CGRF escalation SLAs.",
   "nav": {
     "providers": "Electricity Discoms",
     "categories": "Tariff Slabs"
@@ -28,7 +28,7 @@
   "indexing": {
     "minFieldsToIndex": 6
   },
-  "watch": "Providers are regional monopolies, so every page is scoped by state or city.",
+  "watch": "Compare sanctioned-load fixed charges and meter-testing procedures under state electricity/PNGRB regulations before raising billing disputes.",
   "attributes": [
     {
       "key": "tariff_slabs",
@@ -117,5 +117,7 @@
         }
       ]
     }
-  ]
+  ],
+  "oneLiner": "Meter accuracy, outage restoration SLAs, and billing grievance redressal.",
+  "regulator": "SERCs / PNGRB (Petroleum and Natural Gas Regulatory Board)"
 }

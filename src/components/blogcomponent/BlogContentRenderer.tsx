@@ -78,6 +78,30 @@ export function processHtmlHeadings(rawHtml: string): {
   return { processedHtml, headings };
 }
 
+/**
+ * Ensures all external <a> links inside raw CMS HTML carry rel="nofollow noopener noreferrer"
+ * and open cleanly in a new tab without passing SEO equity outside TrustValue.
+ */
+export function enforceExternalLinkRel(rawHtml: string): string {
+  return rawHtml.replace(/<a\b([^>]*\bhref=["'](https?:\/\/[^"']+)["'][^>]*)>/gi, (fullMatch, attrs, url) => {
+    try {
+      const host = new URL(url).hostname.toLowerCase();
+      if (host === "trustvalue.ai" || host.endsWith(".trustvalue.ai")) {
+        return fullMatch;
+      }
+    } catch {
+      return fullMatch;
+    }
+
+    let nextAttrs = attrs.replace(/\s*\brel=["'][^"']*["']/gi, "");
+    nextAttrs += ' rel="nofollow noopener noreferrer"';
+    if (!/\btarget=/i.test(nextAttrs)) {
+      nextAttrs += ' target="_blank"';
+    }
+    return `<a${nextAttrs}>`;
+  });
+}
+
 interface BlogContentRendererProps {
   html: string;
   className?: string;
@@ -89,6 +113,7 @@ interface BlogContentRendererProps {
  * Styles all tags and parent-child hierarchies purely using Tailwind CSS utility variants.
  */
 export function BlogContentRenderer({ html, className = "" }: BlogContentRendererProps) {
+  const safeHtml = enforceExternalLinkRel(html);
   return (
     <div
       id="article-body"
@@ -176,7 +201,7 @@ export function BlogContentRenderer({ html, className = "" }: BlogContentRendere
         [&_.tv-scroll-cards]:flex [&_.tv-scroll-cards]:gap-3.5 [&_.tv-scroll-cards]:overflow-x-auto [&_.tv-scroll-cards]:pb-3 [&_.tv-scroll-cards]:snap-x [&_.tv-scroll-cards]:snap-mandatory [&_.tv-scroll-cards]:scrollbar-thin
         [&_.tv-scroll-cards>div]:flex-shrink-0 [&_.tv-scroll-cards>div]:w-[280px] sm:[&_.tv-scroll-cards>div]:w-[300px] [&_.tv-scroll-cards>div]:snap-start [&_.tv-scroll-cards>div]:bg-white [&_.tv-scroll-cards>div]:border [&_.tv-scroll-cards>div]:border-slate-200 [&_.tv-scroll-cards>div]:rounded-xl [&_.tv-scroll-cards>div]:p-4 [&_.tv-scroll-cards>div]:shadow-xs hover:[&_.tv-scroll-cards>div]:border-[#FF5A0A] [&_.tv-scroll-cards>div]:transition-all [&_.tv-scroll-cards>div]:flex [&_.tv-scroll-cards>div]:flex-col [&_.tv-scroll-cards>div]:justify-between
         ${className}`}
-      dangerouslySetInnerHTML={{ __html: html }}
+      dangerouslySetInnerHTML={{ __html: safeHtml }}
     />
   );
 }

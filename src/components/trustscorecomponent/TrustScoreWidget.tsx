@@ -26,15 +26,36 @@ export interface VisibleReviewItem {
   observedAt: string;
 }
 
+export interface LiveWidgetMetaUpdate {
+  score: number;
+  googleRating?: number | null;
+  googleRatingCount?: number;
+  googleHeadBranchRating?: number | null;
+  googleHeadBranchReviewCount?: number;
+  googleLocalRating?: number | null;
+  googleLocalReviewCount?: number;
+  googleBranchCount?: number;
+  googleIsThinSample?: boolean;
+  googleMapsUri?: string | null;
+  googleDisplayName?: string | null;
+  googleFormattedAddress?: string | null;
+  googleScope?: "ENTITY" | "BRAND_HEAD_BRANCH" | null;
+  googleBranchLabel?: string | null;
+  trustValueReviewCount?: number;
+}
+
 export interface TrustScoreWidgetProps {
   entitySlug: string;
   entityName: string;
   entityLevel: "BRAND" | "PRODUCT" | "CATEGORY" | "ORG";
   industry: string;
+  parentSlug?: string;
+  parentName?: string;
+  hqHint?: string;
   fallbackScore?: number;
   title?: string;
   subtitle?: string;
-  onScoreUpdate?: (score: number) => void;
+  onScoreUpdate?: (score: number, meta?: LiveWidgetMetaUpdate) => void;
 }
 
 const RATING_LABELS: Record<number, { label: string; color: string; desc: string }> = {
@@ -58,6 +79,9 @@ export function TrustScoreWidget({
   entityName,
   entityLevel,
   industry,
+  parentSlug,
+  parentName,
+  hqHint,
   fallbackScore,
   title,
   subtitle,
@@ -96,16 +120,52 @@ export function TrustScoreWidget({
       return;
     }
     try {
-      const res = await fetch(`/api/trust-score?slug=${encodeURIComponent(cleanSlug)}`, {
+      const qs = new URLSearchParams({
+        slug: cleanSlug,
+        name: entityName,
+        level: entityLevel,
+        industry: sanitizeSlug(industry) || "universal",
+      });
+      if (parentSlug) qs.set("parentSlug", sanitizeSlug(parentSlug));
+      if (parentName) qs.set("parentName", parentName);
+      if (hqHint) qs.set("hqHint", hqHint);
+      const res = await fetch(`/api/trust-score?${qs.toString()}`, {
         cache: "no-store",
       });
       const json = await res.json();
       if (json?.success && json.data) {
         const snap = json.data.snapshot as TrustScoreSnapshotData | null;
+        const g = json.data.google;
+        const tvCount = typeof json.data.trustValueReviewCount === "number" ? json.data.trustValueReviewCount : undefined;
         setSnapshot(snap);
         setRecentReviews(Array.isArray(json.data.recentReviews) ? json.data.recentReviews : []);
         if (snap?.score != null && onScoreUpdate) {
-          onScoreUpdate(Number(snap.score.toFixed(1)));
+          const rounded = Number(snap.score.toFixed(1));
+          onScoreUpdate(rounded, {
+            score: rounded,
+            googleRating: typeof g?.googleRating === "number" ? Number(g.googleRating.toFixed(1)) : null,
+            googleRatingCount: typeof g?.googleRatingCount === "number" ? g.googleRatingCount : 0,
+            googleHeadBranchRating:
+              typeof g?.googleHeadBranchRating === "number" ? Number(g.googleHeadBranchRating.toFixed(1)) : null,
+            googleHeadBranchReviewCount:
+              typeof g?.googleHeadBranchReviewCount === "number" ? g.googleHeadBranchReviewCount : 0,
+            googleLocalRating:
+              typeof g?.googleLocalRating === "number" ? Number(g.googleLocalRating.toFixed(1)) : null,
+            googleLocalReviewCount:
+              typeof g?.googleLocalReviewCount === "number" ? g.googleLocalReviewCount : 0,
+            googleBranchCount: typeof g?.googleBranchCount === "number" ? g.googleBranchCount : 0,
+            googleIsThinSample: Boolean(g?.googleIsThinSample),
+            googleMapsUri: typeof g?.googleMapsUri === "string" ? g.googleMapsUri : null,
+            googleDisplayName: typeof g?.googleDisplayName === "string" ? g.googleDisplayName : null,
+            googleFormattedAddress:
+              typeof g?.googleFormattedAddress === "string" ? g.googleFormattedAddress : null,
+            googleScope:
+              g?.googleScope === "ENTITY" || g?.googleScope === "BRAND_HEAD_BRANCH"
+                ? g.googleScope
+                : null,
+            googleBranchLabel: typeof g?.googleBranchLabel === "string" ? g.googleBranchLabel : null,
+            trustValueReviewCount: tvCount,
+          });
         }
       }
     } catch {
@@ -134,6 +194,9 @@ export function TrustScoreWidget({
           entityName,
           entityLevel,
           industry: sanitizeSlug(industry) || "universal",
+          parentSlug: parentSlug ? sanitizeSlug(parentSlug) : undefined,
+          parentName: parentName || undefined,
+          hqHint: hqHint || undefined,
           rating: selectedRating,
           body: reviewBody.trim(),
         }),
@@ -157,7 +220,33 @@ export function TrustScoreWidget({
       if (d?.snapshot) {
         setSnapshot(d.snapshot);
         if (d.snapshot.score != null && onScoreUpdate) {
-          onScoreUpdate(Number(d.snapshot.score.toFixed(1)));
+          const rounded = Number(d.snapshot.score.toFixed(1));
+          const g = d.google;
+          onScoreUpdate(rounded, {
+            score: rounded,
+            googleRating: typeof g?.googleRating === "number" ? Number(g.googleRating.toFixed(1)) : null,
+            googleRatingCount: typeof g?.googleRatingCount === "number" ? g.googleRatingCount : 0,
+            googleHeadBranchRating:
+              typeof g?.googleHeadBranchRating === "number" ? Number(g.googleHeadBranchRating.toFixed(1)) : null,
+            googleHeadBranchReviewCount:
+              typeof g?.googleHeadBranchReviewCount === "number" ? g.googleHeadBranchReviewCount : 0,
+            googleLocalRating:
+              typeof g?.googleLocalRating === "number" ? Number(g.googleLocalRating.toFixed(1)) : null,
+            googleLocalReviewCount:
+              typeof g?.googleLocalReviewCount === "number" ? g.googleLocalReviewCount : 0,
+            googleBranchCount: typeof g?.googleBranchCount === "number" ? g.googleBranchCount : 0,
+            googleIsThinSample: Boolean(g?.googleIsThinSample),
+            googleMapsUri: typeof g?.googleMapsUri === "string" ? g.googleMapsUri : null,
+            googleDisplayName: typeof g?.googleDisplayName === "string" ? g.googleDisplayName : null,
+            googleFormattedAddress:
+              typeof g?.googleFormattedAddress === "string" ? g.googleFormattedAddress : null,
+            googleScope:
+              g?.googleScope === "ENTITY" || g?.googleScope === "BRAND_HEAD_BRANCH"
+                ? g.googleScope
+                : null,
+            googleBranchLabel: typeof g?.googleBranchLabel === "string" ? g.googleBranchLabel : null,
+            trustValueReviewCount: typeof d.trustValueReviewCount === "number" ? d.trustValueReviewCount : undefined,
+          });
         }
       }
 
@@ -199,9 +288,7 @@ export function TrustScoreWidget({
   const displayScore =
     snapshot?.score != null
       ? snapshot.score.toFixed(1)
-      : fallbackScore != null
-        ? fallbackScore.toFixed(1)
-        : "—";
+      : (fallbackScore ?? 40).toFixed(1);
   const activeRatingMeta = RATING_LABELS[selectedRating] ?? RATING_LABELS[5]!;
 
   return (

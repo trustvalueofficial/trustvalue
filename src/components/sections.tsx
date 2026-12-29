@@ -97,7 +97,7 @@ export function SourceList({ sources }: { sources?: SourceRef[] }) {
   if (!sources?.length) return null;
   return (
     <Section title="Sources">
-      <ul>{sources.map((s) => <li key={s.url}><a href={s.url} rel="nofollow noopener">{s.title}</a> <small>accessed {s.accessedOn}</small></li>)}</ul>
+      <ul>{sources.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="nofollow noopener noreferrer">{s.title}</a> <small>accessed {s.accessedOn}</small></li>)}</ul>
     </Section>
   );
 }

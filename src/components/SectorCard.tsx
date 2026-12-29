@@ -44,7 +44,7 @@ export function SectorCard({
           </span>
         </div>
         <h3 className="sector-card__title">{sector.name}</h3>
-        <p className="sector-card__desc">{sector.description}</p>
+        <p className="sector-card__desc">{sector.oneLiner || sector.description}</p>
       </div>
 
       <div className="sector-card__foot">

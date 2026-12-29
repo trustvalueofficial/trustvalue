@@ -80,6 +80,81 @@ const loadAll = memo((): Map<string, Loaded> => {
 export const getSectors = (): SectorConfig[] => [...loadAll().values()].map((l) => l.config);
 export const getSector = (slug: string): SectorConfig | undefined => loadAll().get(slug)?.config;
 
+function mergeSqlSector(base: SectorConfig | undefined, row: any): SectorConfig {
+  const cfg = row?.config && typeof row.config === "object" ? row.config : {};
+  return {
+    ...(base ?? ({
+      slug: row.slug,
+      name: row.name || row.slug,
+      icon: row.icon || "🛡️",
+      description: row.description || "",
+      nav: cfg.nav ?? { providers: "Providers", categories: "Categories" },
+      labels: cfg.labels ?? {
+        provider: "Brand",
+        providers: "Brands",
+        offering: "Offering",
+        offerings: "Offerings",
+        variant: "Variant",
+        levels: ["Segment", "Category"],
+      },
+      maxCategoryDepth: cfg.maxCategoryDepth ?? 2,
+      defaultTemplate: cfg.defaultTemplate ?? "listing",
+      location: cfg.location ?? "none",
+      features: cfg.features ?? { reviews: true, compare: true },
+      indexing: cfg.indexing ?? { minFieldsToIndex: 5 },
+      attributes: cfg.attributes ?? [],
+    } as SectorConfig)),
+    slug: row.slug || base?.slug,
+    name: row.name || base?.name,
+    icon: row.icon || base?.icon || "🛡️",
+    description: row.description || base?.description || "",
+    oneLiner: typeof cfg.oneLiner === "string" ? cfg.oneLiner : base?.oneLiner,
+    watch: typeof cfg.watch === "string" ? cfg.watch : base?.watch,
+    regulator: typeof cfg.regulator === "string" ? cfg.regulator : base?.regulator,
+  };
+}
+
+export async function fetchLiveSectors(): Promise<SectorConfig[]> {
+  const local = getSectors();
+  const bySlug = new Map(local.map((s) => [s.slug, s]));
+  try {
+    const res = await fetch(`${API_CONFIG.backend.endpoints.publicSectors}?limit=200`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(3000),
+    });
+    if (res.ok) {
+      const json = await res.json();
+      if (Array.isArray(json.data)) {
+        for (const row of json.data) {
+          if (row?.slug) bySlug.set(row.slug, mergeSqlSector(bySlug.get(row.slug), row));
+        }
+      }
+    }
+  } catch {
+    // Offline fallback to local JSON
+  }
+  return [...bySlug.values()];
+}
+
+export async function fetchLiveSector(slug: string): Promise<SectorConfig | undefined> {
+  const local = getSector(slug);
+  try {
+    const res = await fetch(API_CONFIG.backend.endpoints.publicSectorBySlug(slug), {
+      cache: "no-store",
+      signal: AbortSignal.timeout(3000),
+    });
+    if (res.ok) {
+      const json = await res.json();
+      if (json?.data?.slug) {
+        return mergeSqlSector(local, json.data);
+      }
+    }
+  } catch {
+    // Offline fallback to local JSON
+  }
+  return local;
+}
+
 export const getCategories = (sector: string): ResolvedCategory[] => loadAll().get(sector)?.categories ?? [];
 export const getCategory = (sector: string, p: string[]): ResolvedCategory | undefined =>
   getCategories(sector).find((c) => c.path.join("/") === p.join("/"));
@@ -102,6 +177,68 @@ export const getProvider = (slug: string) => loadProviders().find((p) => p.slug 
 /** Providers that have a ProviderProfile in the given sector. */
 export const getProvidersForSector = (sector: string) =>
   loadProviders().filter((p) => sector in p.sectors);
+
+function mergeSqlProvider(local: Provider | undefined, row: any): Provider {
+  const p = row?.profile && typeof row.profile === "object" ? row.profile : {};
+  const mergedSectors = {
+    ...(local?.sectors ?? {}),
+    ...(p.sectors && typeof p.sectors === "object" ? p.sectors : {}),
+  };
+  return {
+    slug: row.slug || local?.slug,
+    name: row.name || local?.name,
+    type: typeof p.type === "string" ? p.type : local?.type || "Brand",
+    parentGroup:
+      typeof p.parentGroup === "string" ? p.parentGroup : local?.parentGroup,
+    website: typeof p.website === "string" ? p.website : local?.website,
+    headOffice:
+      typeof p.headOffice === "string" ? p.headOffice : local?.headOffice,
+    googlePlaceId:
+      typeof p.googlePlaceId === "string" ? p.googlePlaceId : local?.googlePlaceId,
+    sectors: mergedSectors,
+  };
+}
+
+export async function fetchLiveProviders(): Promise<Provider[]> {
+  const local = loadProviders();
+  const bySlug = new Map(local.map((p) => [p.slug, p]));
+  try {
+    const res = await fetch(`${API_CONFIG.backend.endpoints.publicProviders}?limit=1000`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(3500),
+    });
+    if (res.ok) {
+      const json = await res.json();
+      if (Array.isArray(json.data)) {
+        for (const row of json.data) {
+          if (row?.slug) bySlug.set(row.slug, mergeSqlProvider(bySlug.get(row.slug), row));
+        }
+      }
+    }
+  } catch {
+    // Offline fallback
+  }
+  return [...bySlug.values()];
+}
+
+export async function fetchLiveProvider(slug: string): Promise<Provider | undefined> {
+  const local = getProvider(slug);
+  try {
+    const res = await fetch(API_CONFIG.backend.endpoints.publicProviderBySlug(slug), {
+      cache: "no-store",
+      signal: AbortSignal.timeout(3500),
+    });
+    if (res.ok) {
+      const json = await res.json();
+      if (json?.data?.slug) {
+        return mergeSqlProvider(local, json.data);
+      }
+    }
+  } catch {
+    // Offline fallback
+  }
+  return local;
+}
 
 /* ---------------------------------- offerings ---------------------------------- */
 

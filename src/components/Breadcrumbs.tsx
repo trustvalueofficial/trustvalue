@@ -10,8 +10,8 @@ export interface Crumb {
 export function Breadcrumbs({ items }: { items: Crumb[] }) {
   return (
     <>
-      <nav className="crumbs" aria-label="Breadcrumb">
-        <div className="flex items-center flex-wrap text-xs sm:text-[13px] font-medium text-[#667085] py-2 mb-3">
+      <nav className="crumbs w-full text-left" aria-label="Breadcrumb">
+        <div className="flex items-center justify-start flex-wrap text-xs sm:text-[13px] font-medium text-[#667085] py-1.5 mb-2">
           {items.map((c, i) => {
             const isLast = i === items.length - 1;
             return (

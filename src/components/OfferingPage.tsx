@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getAncestors, getCategory, getOffering, getProvider, getSector, mergeAttributes } from "@/lib/cms";
-import { DEFAULT_AVERAGE_TRUST_SCORE, fetchLiveTrustScore } from "@/lib/trustScore";
+import { getAncestors, getCategory, getCity, getOffering, getProvider, getSector, mergeAttributes } from "@/lib/cms";
+import { DEFAULT_AVERAGE_TRUST_SCORE, extractProviderHqHint, fetchLiveTrustScoreData } from "@/lib/trustScore";
 import { paths } from "@/lib/routing";
 import { canonical, isIndexable, meta, schemaType } from "@/lib/seo";
 import { Breadcrumbs } from "./Breadcrumbs";
@@ -39,8 +39,23 @@ export function offeringMetadata(s: string, p: string, o: string, v?: string): M
 export async function OfferingPage({ s, p, o, v }: { s: string; p: string; o: string; v?: string }) {
   const d = load(s, p, o, v);
   if (!d) notFound();
-  const { sector, provider, offering, variant, category } = d;
-  const initialTrustScore = await fetchLiveTrustScore(offering.slug, DEFAULT_AVERAGE_TRUST_SCORE);
+  const { sector, provider, profile, offering, variant, category } = d;
+  const placeCityName = offering.place?.city ? getCity(offering.place.city)?.name : undefined;
+  const hqHint = offering.place
+    ? [offering.place.address, offering.place.locality, placeCityName, offering.place.state]
+        .filter(Boolean)
+        .join(", ") || undefined
+    : extractProviderHqHint(provider, profile);
+  const liveData = await fetchLiveTrustScoreData(offering.slug, {
+    name: offering.name,
+    level: "PRODUCT",
+    industry: s,
+    parentSlug: provider.slug,
+    parentName: provider.name,
+    hqHint: offering.place ? hqHint : undefined,
+    googlePlaceId: provider.googlePlaceId,
+    fallbackScore: DEFAULT_AVERAGE_TRUST_SCORE,
+  });
   const Template = TEMPLATES[category.template];
   const crumbs = [
     { name: "Home", href: paths.home() },
@@ -52,10 +67,29 @@ export async function OfferingPage({ s, p, o, v }: { s: string; p: string; o: st
   ];
   return (
     <>
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-4">
+      <div className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 pt-3">
         <Breadcrumbs items={crumbs} />
       </div>
-      <Template {...d} attrs={category.attributes} initialTrustScore={initialTrustScore} />
+      <Template
+        {...d}
+        attrs={category.attributes}
+        initialTrustScore={liveData.score}
+        initialGoogleRating={liveData.googleRating}
+        initialGoogleRatingCount={liveData.googleRatingCount}
+        initialGoogleHeadBranchRating={liveData.googleHeadBranchRating}
+        initialGoogleHeadBranchReviewCount={liveData.googleHeadBranchReviewCount}
+        initialGoogleLocalRating={liveData.googleLocalRating}
+        initialGoogleLocalReviewCount={liveData.googleLocalReviewCount}
+        initialGoogleBranchCount={liveData.googleBranchCount}
+        initialGoogleIsThinSample={liveData.googleIsThinSample}
+        initialGoogleMapsUri={liveData.googleMapsUri}
+        initialGoogleDisplayName={liveData.googleDisplayName}
+        initialGoogleFormattedAddress={liveData.googleFormattedAddress}
+        initialGoogleScope={liveData.googleScope}
+        initialGoogleBranchLabel={liveData.googleBranchLabel}
+        initialTrustValueReviewCount={liveData.trustValueReviewCount}
+        hqHint={hqHint}
+      />
       <JsonLd data={{
         "@context": "https://schema.org",
         "@type": schemaType(category.template, sector, category),

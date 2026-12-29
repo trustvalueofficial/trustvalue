@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { SectorCard } from "@/components/SectorCard";
-import { getCategories, getProvidersForSector, getSectors } from "@/lib/cms";
+import { fetchLiveSectors, getCategories, getProvidersForSector } from "@/lib/cms";
 import { paths } from "@/lib/routing";
 import { meta } from "@/lib/seo";
 
@@ -12,8 +12,8 @@ export const metadata: Metadata = meta(
   "/sectors"
 );
 
-export default function AllSectorsPage() {
-  const sectors = getSectors();
+export default async function AllSectorsPage() {
+  const sectors = await fetchLiveSectors();
 
   return (
     <div className="page max-w-[1200px] mx-auto px-4 sm:px-6 py-4 sm:py-6">

@@ -2,7 +2,7 @@
   "slug": "healthcare",
   "name": "Healthcare",
   "icon": "🏥",
-  "description": "Hospitals, diagnostics and health checkup packages.",
+  "description": "Verified hospital and healthcare network index evaluating NABH accreditation, cashless insurer desks, estimate-to-final-bill variance, and patient feedback.",
   "nav": {
     "providers": "Hospital Chains",
     "categories": "Specialities & Labs"
@@ -28,7 +28,7 @@
   "indexing": {
     "minFieldsToIndex": 6
   },
-  "watch": "The provider is the chain, the offering is one branch or one package. Add a Doctor collection later, linked to Place.",
+  "watch": "Confirm room-rent caps, consumable exclusions, and cashless pre-authorization turnarounds with both the hospital TPA desk and your insurer prior to planned admissions.",
   "attributes": [
     {
       "key": "specialities",
@@ -121,5 +121,7 @@
         }
       ]
     }
-  ]
+  ],
+  "oneLiner": "Billing transparency, cashless insurer tie-ups, and clinical accreditation across hospitals.",
+  "regulator": "NMC / NABH / Clinical Establishments Act Authorities"
 }

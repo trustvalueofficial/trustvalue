@@ -2,7 +2,7 @@
   "slug": "education",
   "name": "Education",
   "icon": "🎓",
-  "description": "Schools, online courses and coaching.",
+  "description": "Universities, coaching institutes, and edtech audit evaluating statutory accreditation, loan-EMI cancellation rights, and verified graduate outcome claims.",
   "nav": {
     "providers": "Institutes & EdTech",
     "categories": "Degrees & Courses"
@@ -28,7 +28,7 @@
   "indexing": {
     "minFieldsToIndex": 6
   },
-  "watch": "Schools use place, courses use listing. Set the template on the category.",
+  "watch": "Confirm UGC/AICTE recognition and written fee-refund schedules under regulatory guidelines before signing third-party education loan agreements.",
   "attributes": [
     {
       "key": "fees",
@@ -121,5 +121,7 @@
         }
       ]
     }
-  ]
+  ],
+  "oneLiner": "Placement-claim verification, fee refund rules, and UGC/AICTE accreditation status.",
+  "regulator": "UGC / AICTE / Ministry of Education"
 }

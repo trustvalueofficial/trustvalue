@@ -3,8 +3,8 @@ import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
 import BrandDetailLayout, { BrandProductItem, FactItem } from "@/components/brands/BrandDetailLayout";
-import { getCategory, getOfferingsByProvider, getProvider, getProvidersForSector, getSector, getSectors } from "@/lib/cms";
-import { DEFAULT_AVERAGE_TRUST_SCORE, fetchLiveTrustScore } from "@/lib/trustScore";
+import { fetchLiveProvider, fetchLiveSector, getCategory, getOfferingsByProvider, getProvider, getProvidersForSector, getSector, getSectors } from "@/lib/cms";
+import { DEFAULT_AVERAGE_TRUST_SCORE, extractProviderHqHint, fetchLiveTrustScoreData } from "@/lib/trustScore";
 import { paths } from "@/lib/routing";
 import { meta } from "@/lib/seo";
 
@@ -23,29 +23,43 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProviderPage({ params }: Props) {
   const { sector: s, provider } = await params;
-  const sector = getSector(s);
-  const p = getProvider(provider);
+  const [sector, p] = await Promise.all([fetchLiveSector(s), fetchLiveProvider(provider)]);
   const profile = p?.sectors[s];
   if (!sector || !p || !profile) notFound();
   const offerings = getOfferingsByProvider(s, provider);
 
   const brandFacts: FactItem[] = [
-    { key: "Registration / License", val: profile.registration || "IRDAI-REG-143", citation: "1" },
+    ...(profile.registration
+      ? [{ key: "Registration / License", val: profile.registration, citation: "1" }]
+      : []),
     { key: "Parent Group", val: p.parentGroup || p.name, citation: "1" },
-    { key: "Official Website", val: p.website || "https://example.com", citation: "1" },
-    { key: "Active Product Count", val: `${offerings.length} Audited Plans`, citation: "2" },
+    ...(p.website && !p.website.includes("example.com")
+      ? [{ key: "Official Website", val: p.website, citation: "1" }]
+      : []),
+    { key: "Active Product Count", val: `${offerings.length} Tracked Offerings`, citation: "2" },
   ];
 
   if (profile.trust) {
     Object.entries(profile.trust).forEach(([k, v]) => {
-      brandFacts.push({ key: k, val: String(v), citation: "2" });
+      if (v && !/^n\/a$/i.test(String(v).trim())) {
+        brandFacts.push({ key: k, val: String(v), citation: "2" });
+      }
     });
   }
 
   const claimRatio = profile.trust?.["Claim Settlement Ratio"] || "98.10%";
   const solvency = profile.trust?.["IRDAI Solvency Ratio"] || "2.12x";
   const turnaround = profile.trust?.["Turnaround Days"] || "4.2 days";
-  const trustScore = await fetchLiveTrustScore(provider, DEFAULT_AVERAGE_TRUST_SCORE);
+  const hqHint = extractProviderHqHint(p, profile);
+
+  const liveScoreData = await fetchLiveTrustScoreData(provider, {
+    name: p.name,
+    level: "BRAND",
+    industry: s,
+    hqHint,
+    googlePlaceId: p.googlePlaceId,
+    fallbackScore: DEFAULT_AVERAGE_TRUST_SCORE,
+  });
 
   const brandProducts: BrandProductItem[] = offerings.map((o) => {
     const cat = getCategory(s, o.primaryCategory.split("/"));
@@ -90,7 +104,7 @@ export default async function ProviderPage({ params }: Props) {
 
   return (
     <>
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-4">
+      <div className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 pt-3">
         <Breadcrumbs items={[
           { name: "Home", href: paths.home() },
           { name: sector.name, href: paths.sector(s) },
@@ -112,8 +126,25 @@ export default async function ProviderPage({ params }: Props) {
         claimSettlementRatio={claimRatio}
         solvencyRatio={solvency}
         turnaroundDays={turnaround}
-        trustScore={trustScore}
-        facts={profile.facts && profile.facts.length > 0 ? profile.facts : brandFacts}
+        trustScore={liveScoreData.score}
+        googleRating={liveScoreData.googleRating}
+        googleRatingCount={liveScoreData.googleRatingCount}
+        googleHeadBranchRating={liveScoreData.googleHeadBranchRating}
+        googleHeadBranchReviewCount={liveScoreData.googleHeadBranchReviewCount}
+        googleLocalRating={liveScoreData.googleLocalRating}
+        googleLocalReviewCount={liveScoreData.googleLocalReviewCount}
+        googleBranchCount={liveScoreData.googleBranchCount}
+        googleIsThinSample={liveScoreData.googleIsThinSample}
+        googleMapsUri={liveScoreData.googleMapsUri}
+        googleDisplayName={liveScoreData.googleDisplayName}
+        googleFormattedAddress={liveScoreData.googleFormattedAddress}
+        googleScope={liveScoreData.googleScope}
+        googleBranchLabel={liveScoreData.googleBranchLabel}
+        trustValueReviewCount={liveScoreData.trustValueReviewCount}
+        hqHint={hqHint}
+        facts={(profile.facts && profile.facts.length > 0 ? profile.facts : brandFacts).filter(
+          (f) => !/wikidata/i.test(f.key),
+        )}
         warnings={profile.warnings}
         newsList={profile.newsList}
         aboutContent={profile.aboutContent}

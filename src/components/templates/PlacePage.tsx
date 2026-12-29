@@ -6,7 +6,7 @@ import { TrustScoreWidget } from "@/components/trustscorecomponent";
 import type { TemplateProps } from "./types";
 
 /** Facilities tied to an address: hospitals, schools, restaurants, branches. */
-export function PlacePage({ sector, offering, variant, category, attrs, values }: TemplateProps) {
+export function PlacePage({ sector, provider, offering, variant, category, attrs, values, initialTrustScore = 40, hqHint }: TemplateProps) {
   const city = offering.place?.city;
   const nearby = getOfferingsInCategory(sector.slug, category.path, city).filter((o) => o.slug !== offering.slug);
   return (
@@ -26,6 +26,10 @@ export function PlacePage({ sector, offering, variant, category, attrs, values }
         entityName={offering.name}
         entityLevel="PRODUCT"
         industry={sector.slug}
+        parentSlug={provider.slug}
+        parentName={provider.name}
+        hqHint={hqHint}
+        fallbackScore={initialTrustScore}
         title={`Rate & Review ${offering.name}`}
       />
       <FaqList faqs={offering.faqs} />

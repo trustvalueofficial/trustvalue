@@ -274,7 +274,7 @@ export default function ContactPage() {
           <div className="contact-close__box">
             <p>
               Still ready to write? Go back to the form. If the matter is a refund or a service failure across any sector, you can also start at the National Consumer Helpline, 1915, or{" "}
-              <a href="https://consumerhelpline.gov.in" target="_blank" rel="noopener noreferrer">consumerhelpline.gov.in</a>.
+              <a href="https://consumerhelpline.gov.in" target="_blank" rel="nofollow noopener noreferrer">consumerhelpline.gov.in</a>.
               TrustValue is an independent information platform. It is not the insurer, bank, hospital, builder, seller, or regulator, and a note to us does not pause a legal deadline.
             </p>
           </div>

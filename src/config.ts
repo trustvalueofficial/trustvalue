@@ -36,6 +36,12 @@ export const API_CONFIG = {
       publicBlogBySlug: (slug: string) =>
         `${BACKEND_BASE_URL}/api/v1/public/blogs/${encodeURIComponent(slug)}`,
       publicBlogCategories: `${BACKEND_BASE_URL}/api/v1/public/blog-categories`,
+      publicSectors: `${BACKEND_BASE_URL}/api/v1/public/sectors`,
+      publicSectorBySlug: (slug: string) =>
+        `${BACKEND_BASE_URL}/api/v1/public/sectors/${encodeURIComponent(slug)}`,
+      publicProviders: `${BACKEND_BASE_URL}/api/v1/public/providers`,
+      publicProviderBySlug: (slug: string) =>
+        `${BACKEND_BASE_URL}/api/v1/public/providers/${encodeURIComponent(slug)}`,
       trustScoreBySlug: (slug: string) =>
         `${BACKEND_BASE_URL}/api/v1/public/trust-score/${encodeURIComponent(slug)}`,
       trustScoreReviews: `${BACKEND_BASE_URL}/api/v1/public/trust-score/reviews`,

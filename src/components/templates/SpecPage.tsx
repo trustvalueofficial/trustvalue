@@ -4,7 +4,32 @@ import { paths } from "@/lib/routing";
 import type { TemplateProps } from "./types";
 
 /** Models and SKUs with specifications rendering the 30% / 70% Brand & Specification structure. */
-export function SpecPage({ sector, provider, profile, offering, variant, category, attrs, values, initialTrustScore = 50 }: TemplateProps) {
+export function SpecPage({
+  sector,
+  provider,
+  profile,
+  offering,
+  variant,
+  category,
+  attrs,
+  values,
+  initialTrustScore = 40,
+  initialGoogleRating = null,
+  initialGoogleRatingCount = 0,
+  initialGoogleHeadBranchRating = null,
+  initialGoogleHeadBranchReviewCount = 0,
+  initialGoogleLocalRating = null,
+  initialGoogleLocalReviewCount = 0,
+  initialGoogleBranchCount = 0,
+  initialGoogleIsThinSample = false,
+  initialGoogleMapsUri = null,
+  initialGoogleDisplayName = null,
+  initialGoogleFormattedAddress = null,
+  initialGoogleScope = null,
+  initialGoogleBranchLabel = null,
+  initialTrustValueReviewCount = 0,
+  hqHint,
+}: TemplateProps) {
   const facts: FactItem[] = attrs
     .filter((a) => a.type !== "list" && values[a.key] !== undefined)
     .map((a) => ({
@@ -96,6 +121,21 @@ export function SpecPage({ sector, provider, profile, offering, variant, categor
       solvencyRatio="2.12x"
       turnaroundDays="3.8 days"
       trustScore={initialTrustScore}
+      googleRating={initialGoogleRating}
+      googleRatingCount={initialGoogleRatingCount}
+      googleHeadBranchRating={initialGoogleHeadBranchRating}
+      googleHeadBranchReviewCount={initialGoogleHeadBranchReviewCount}
+      googleLocalRating={initialGoogleLocalRating}
+      googleLocalReviewCount={initialGoogleLocalReviewCount}
+      googleBranchCount={initialGoogleBranchCount}
+      googleIsThinSample={initialGoogleIsThinSample}
+      googleMapsUri={initialGoogleMapsUri}
+      googleDisplayName={initialGoogleDisplayName}
+      googleFormattedAddress={initialGoogleFormattedAddress}
+      googleScope={initialGoogleScope}
+      googleBranchLabel={initialGoogleBranchLabel}
+      trustValueReviewCount={initialTrustValueReviewCount}
+      hqHint={hqHint}
       facts={facts.length ? facts : undefined}
       products={brandProducts.length > 0 ? brandProducts : undefined}
       comparePeers={crossBrandPeers}
