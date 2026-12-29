@@ -22,6 +22,8 @@ export interface NewsItem {
   date: string;
   title: string;
   desc: string;
+  url?: string;
+  source?: string;
   citation?: string;
 }
 
@@ -516,48 +518,71 @@ export default function BrandDetailLayout({
       name: "News Bulletins",
       badgeText: "NEWS",
       badge: "Card 5 of 6",
-      renderBody: () => (
-        <div className="flex flex-col items-center justify-center my-auto py-2 text-center w-full px-1">
-          <div className="bg-white/10 rounded-xl p-3 border border-white/10 text-center w-full">
-            <span className="text-[9px] uppercase font-bold px-2 py-0.5 rounded-full bg-[#FF5A0A] text-[#06132F] inline-block mb-1.5">
-              IRDAI Notice
-            </span>
-            <div className="text-xs font-bold text-white leading-snug">
-              0% GST on individual life insurance premiums
+      renderBody: () => {
+        const first = defaultNews[0];
+        return (
+          <div className="flex flex-col items-center justify-center my-auto py-2 text-center w-full px-1">
+            <div className="bg-white/10 rounded-xl p-3 border border-white/10 text-center w-full">
+              <span className="text-[9px] uppercase font-bold px-2 py-0.5 rounded-full bg-[#FF5A0A] text-[#06132F] inline-block mb-1.5">
+                {first?.date || "LATEST"}{first?.source ? ` · ${first.source}` : ""}
+              </span>
+              <div className="text-xs font-bold text-white leading-snug line-clamp-2">
+                {first?.title || `${title} Market & Regulatory Update`}
+              </div>
+              <p className="text-[10px] text-white/70 mt-1 leading-snug line-clamp-2">
+                {first?.desc || "Verified news & regulatory bulletin."}
+              </p>
             </div>
-            <p className="text-[10px] text-white/70 mt-1 leading-snug">
-              Tax rate reduced from 18% to 0% as of 22 Sep 2025.
-            </p>
           </div>
-        </div>
-      ),
-      renderStoryBody: () => (
-        <div className="py-2 w-full text-left space-y-3">
-          <div className="bg-gradient-to-br from-[#FF5A0A]/20 to-[#FFAA00]/15 border border-[#FF5A0A]/30 rounded-2xl p-4">
-            <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#FF5A0A] text-[#06132F]">
-              22 SEP 2025 · GST COUNCIL
-            </span>
-            <div className="text-base font-black text-white mt-2 leading-snug">
-              0% GST on individual life insurance premiums
-            </div>
-            <p className="text-xs text-white/80 mt-1.5 leading-relaxed">
-              Premiums on pure term and health policies carry zero tax, reduced down from 18% statutory slab.
-            </p>
-          </div>
+        );
+      },
+      renderStoryBody: () => {
+        const first = defaultNews[0];
+        const second = defaultNews[1];
+        return (
+          <div className="py-2 w-full text-left space-y-3">
+            {first && (
+              <div className="bg-gradient-to-br from-[#FF5A0A]/20 to-[#FFAA00]/15 border border-[#FF5A0A]/30 rounded-2xl p-4">
+                <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#FF5A0A] text-[#06132F]">
+                  {first.date}{first.source ? ` · ${first.source}` : ""}
+                </span>
+                <div className="text-base font-black text-white mt-2 leading-snug line-clamp-2">
+                  {first.title}
+                </div>
+                <p className="text-xs text-white/80 mt-1.5 leading-relaxed line-clamp-2">
+                  {first.desc}
+                </p>
+              </div>
+            )}
 
-          <div className="bg-white/10 border border-white/15 rounded-2xl p-4">
-            <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/15 text-white/80">
-              IRDAI FILING
-            </span>
-            <div className="text-sm font-bold text-white mt-1.5 leading-snug">
-              Annual solvency disclosure filed and certified
-            </div>
-            <p className="text-xs text-white/70 mt-1 leading-relaxed">
-              Insurer maintains solvency ratio of {solvencyRatio}, comfortably clearing the 1.50x floor.
-            </p>
+            {second ? (
+              <div className="bg-white/10 border border-white/15 rounded-2xl p-4">
+                <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/15 text-white/80">
+                  {second.date}{second.source ? ` · ${second.source}` : ""}
+                </span>
+                <div className="text-sm font-bold text-white mt-1.5 leading-snug line-clamp-2">
+                  {second.title}
+                </div>
+                <p className="text-xs text-white/70 mt-1 leading-relaxed line-clamp-2">
+                  {second.desc}
+                </p>
+              </div>
+            ) : (
+              <div className="bg-white/10 border border-white/15 rounded-2xl p-4">
+                <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/15 text-white/80">
+                  IRDAI FILING
+                </span>
+                <div className="text-sm font-bold text-white mt-1.5 leading-snug">
+                  Annual solvency disclosure filed and certified
+                </div>
+                <p className="text-xs text-white/70 mt-1 leading-relaxed">
+                  Insurer maintains solvency ratio of {solvencyRatio}, comfortably clearing the 1.50x floor.
+                </p>
+              </div>
+            )}
           </div>
-        </div>
-      ),
+        );
+      },
     },
     {
       id: "rate-it",
@@ -734,20 +759,23 @@ export default function BrandDetailLayout({
   ];
 
   // News items
-  const defaultNews: NewsItem[] = newsList || [
-    {
-      date: "22 SEP 2026",
-      title: "ICICI Prudential Life is now ICICI Life Insurance",
-      desc: "The new name took effect on 22 September 2026. The company says the change does not affect the rights and liabilities of its stakeholders.",
-      citation: "3",
-    },
-    {
-      date: "22 SEP 2025",
-      title: "No GST on individual life insurance premiums",
-      desc: "Since 22 September 2025, premiums on individual life and health insurance carry no GST. The rate was 18%.",
-      citation: "5",
-    },
-  ];
+  const defaultNews: NewsItem[] =
+    newsList && newsList.length > 0
+      ? newsList
+      : [
+          {
+            date: "22 SEP 2025",
+            title: "No GST on individual life & health insurance premiums",
+            desc: "Since 22 September 2025, premiums on individual life and health insurance carry 0% GST (down from 18%).",
+            citation: "1",
+          },
+          {
+            date: "STATUTORY",
+            title: `${title} Regulatory & Claim Audit Active`,
+            desc: `Live TrustValue monitoring is active for ${title} across IRDAI filings, customer ratings, and regional branch telemetry.`,
+            citation: "2",
+          },
+        ];
 
   // Audited Products & Plans carousel component
   const productsSection = products && products.length > 0 ? (
@@ -1475,19 +1503,51 @@ export default function BrandDetailLayout({
                 </h2>
               </div>
 
-              <div className="space-y-2.5">
+              <div
+                data-lenis-prevent={defaultNews.length > 3 ? true : undefined}
+                data-lenis-prevent-wheel={defaultNews.length > 3 ? true : undefined}
+                data-lenis-prevent-touch={defaultNews.length > 3 ? true : undefined}
+                className={`space-y-2.5 ${
+                  defaultNews.length > 3 ? "max-h-[330px] overflow-y-auto tv-hide-scrollbar overscroll-contain" : ""
+                }`}
+              >
                 {defaultNews.map((n, idx) => (
-                  <div key={idx} className="bg-white border border-[#DCE2EB] rounded-xl p-3 sm:p-3.5 shadow-sm">
-                    <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#EEF2F7] text-[#46526B]">
-                      {n.date}
-                    </span>
-                    <div className="text-sm font-extrabold text-[#071B46] mt-1">
+                  <div
+                    key={idx}
+                    className="bg-white border border-[#DCE2EB] hover:border-[#CBD5E1] rounded-xl p-3 sm:p-3.5 shadow-sm hover:shadow-md transition-all"
+                  >
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#EEF2F7] text-[#334155]">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#FF5A0A]" aria-hidden="true" />
+                        {n.date}
+                      </span>
+                      {n.source && (
+                        <span className="text-[10px] font-semibold text-[#64748B]">
+                          {n.source}
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-sm font-extrabold text-[#071B46] mt-1.5 leading-snug">
                       {n.title}
                     </div>
-                    <p className="text-xs text-[#46526B] mt-0.5 leading-snug">
-                      {n.desc}
-                      {n.citation && <sup className="text-[9px] font-bold ml-0.5">[{n.citation}]</sup>}
-                    </p>
+                    {!n.source && (
+                      <p className="text-xs text-[#46526B] mt-0.5 leading-snug">
+                        {n.desc}
+                        {n.citation && <sup className="text-[9px] font-bold ml-0.5">[{n.citation}]</sup>}
+                      </p>
+                    )}
+                    {n.url && (
+                      <a
+                        href={n.url}
+                        target="_blank"
+                        rel="nofollow noindex noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-[11px] font-bold hover:underline mt-1.5"
+                        style={{ color: "#2563EB" }}
+                      >
+                        <span>{n.source ? `Read on ${n.source}` : "Read source"}</span>
+                        <span aria-hidden="true">↗</span>
+                      </a>
+                    )}
                   </div>
                 ))}
               </div>

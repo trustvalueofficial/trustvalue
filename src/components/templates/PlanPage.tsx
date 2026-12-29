@@ -152,6 +152,13 @@ export function PlanPage({
       hqHint={hqHint}
       facts={facts.length ? facts : undefined}
       warnings={warnings && warnings.length ? warnings : undefined}
+      newsList={
+        offering.newsList && offering.newsList.length > 0
+          ? offering.newsList
+          : profile?.newsList && profile.newsList.length > 0
+            ? profile.newsList
+            : undefined
+      }
       faqs={offering.faqs && offering.faqs.length > 0 ? offering.faqs : undefined}
       products={brandProducts.length > 0 ? brandProducts : undefined}
       comparePeers={crossBrandPeers}

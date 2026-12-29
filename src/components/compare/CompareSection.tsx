@@ -84,10 +84,10 @@ export default function CompareSection({
   };
 
   return (
-    <section id="compare-matrix" className="py-5 sm:py-6 border-b border-[#DCE2EB] scroll-mt-20">
+    <section id="compare-matrix" className="py-5 sm:py-6 border-b border-[#DCE2EB] scroll-mt-20 min-w-0 overflow-hidden">
       {/* Header with Comparison Badge */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-        <div>
+        <div className="min-w-0">
           <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-[#FFF4ED] text-[#FF5A0A] border border-[#FFD8C2]">
             <i className="fa-solid fa-arrows-split-up-and-left text-[10px]" />
             Dynamic Head-to-Head Engine
@@ -104,57 +104,40 @@ export default function CompareSection({
           </p>
         </div>
 
-        {/* Right side controls: Quick Dropdown and Carousel Navigation */}
-        <div className="flex items-center gap-2 flex-wrap flex-shrink-0">
-          {/* Carousel Arrows when more than 3 peers */}
-          {activePeers.length > 3 && (
-            <div className="flex items-center gap-1.5 mr-1">
-              <button
-                type="button"
-                onClick={() => scrollCompare("left")}
-                className="w-7 h-7 rounded-full border border-[#DCE2EB] bg-white text-[#071B46] hover:bg-[#F2F4F7] hover:border-[#98A2B3] flex items-center justify-center transition-all cursor-pointer shadow-xs active:scale-95"
-                aria-label="Scroll left"
-              >
-                <i className="fa-solid fa-chevron-left text-[11px]" />
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollCompare("right")}
-                className="w-7 h-7 rounded-full border border-[#DCE2EB] bg-white text-[#071B46] hover:bg-[#F2F4F7] hover:border-[#98A2B3] flex items-center justify-center transition-all cursor-pointer shadow-xs active:scale-95"
-                aria-label="Scroll right"
-              >
-                <i className="fa-solid fa-chevron-right text-[11px]" />
-              </button>
-            </div>
-          )}
-
-          {/* Quick Dropdown Combobox */}
-          {allEligibleOptions.length > 0 && (
-            <div className="flex items-center gap-2 flex-shrink-0">
-              <label htmlFor="quick-compare-select" className="text-xs font-bold text-[#46526B] hidden sm:inline">
-                Quick Compare:
-              </label>
-              <div className="relative">
-                <select
-                  id="quick-compare-select"
-                  value={selectedPeer}
-                  onChange={handleQuickSelect}
-                  className="text-xs font-semibold text-[#071B46] bg-white border border-[#DCE2EB] rounded-xl pl-3 pr-8 py-2 shadow-xs focus:outline-none focus:ring-2 focus:ring-[#FF5A0A]/20 focus:border-[#FF5A0A] cursor-pointer appearance-none transition-all"
-                >
-                  <option value="">Compare with another {isBrand ? "brand" : "plan"}...</option>
-                  {allEligibleOptions
-                    .filter((opt) => opt.slug !== currentSlug)
-                    .map((opt) => (
-                      <option key={opt.slug} value={opt.slug}>
-                        {opt.brandName ? `${opt.name} (${opt.brandName})` : opt.name}
-                      </option>
-                    ))}
-                </select>
-                <i className="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-[#667085] pointer-events-none" />
-              </div>
-            </div>
-          )}
-        </div>
+        {/* Styled Compact Dropdown aligned to right */}
+        {allEligibleOptions.length > 0 && (
+          <div className="relative inline-flex items-center self-start sm:self-center shrink-0">
+            <select
+              id="quick-compare-select"
+              aria-label={`Compare ${isBrand ? "brand" : "plan"}`}
+              value={selectedPeer}
+              onChange={handleQuickSelect}
+              className="cursor-pointer appearance-none transition-all focus:outline-none focus:ring-2 focus:ring-[#FF5A0A]/25 hover:border-[#94A3B8] truncate"
+              style={{
+                fontSize: "11.5px",
+                fontWeight: 700,
+                lineHeight: 1.2,
+                color: "#071B46",
+                backgroundColor: "#F8FAFC",
+                border: "1px solid #CBD5E1",
+                borderRadius: "9999px",
+                padding: "6px 28px 6px 12px",
+                maxWidth: "155px",
+                boxShadow: "0 1px 2px rgba(7, 27, 70, 0.05)",
+              }}
+            >
+              <option value="">Compare {isBrand ? "brand" : "plan"}</option>
+              {allEligibleOptions
+                .filter((opt) => opt.slug !== currentSlug)
+                .map((opt) => (
+                  <option key={opt.slug} value={opt.slug}>
+                    {opt.brandName ? `${opt.name} (${opt.brandName})` : opt.name}
+                  </option>
+                ))}
+            </select>
+            <i className="fa-solid fa-chevron-down absolute right-2.5 top-1/2 -translate-y-1/2 text-[9px] text-[#475569] pointer-events-none" />
+          </div>
+        )}
       </div>
 
       {/* Tabs for Plan/Product (Cross-Brand vs Sibling) */}
@@ -271,6 +254,28 @@ export default function CompareSection({
           );
         })}
       </div>
+
+      {/* Carousel Arrows at bottom-left when more than 3 peers */}
+      {activePeers.length > 3 && (
+        <div className="flex items-center gap-1.5 mt-2">
+          <button
+            type="button"
+            onClick={() => scrollCompare("left")}
+            className="w-7 h-7 rounded-full border border-[#DCE2EB] bg-white text-[#071B46] hover:bg-[#F2F4F7] hover:border-[#98A2B3] flex items-center justify-center transition-all cursor-pointer shadow-xs active:scale-95"
+            aria-label="Scroll left"
+          >
+            <i className="fa-solid fa-chevron-left text-[11px]" />
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollCompare("right")}
+            className="w-7 h-7 rounded-full border border-[#DCE2EB] bg-white text-[#071B46] hover:bg-[#F2F4F7] hover:border-[#98A2B3] flex items-center justify-center transition-all cursor-pointer shadow-xs active:scale-95"
+            aria-label="Scroll right"
+          >
+            <i className="fa-solid fa-chevron-right text-[11px]" />
+          </button>
+        </div>
+      )}
 
       {/* Fallback if no peers populated */}
       {activePeers.length === 0 && (

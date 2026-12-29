@@ -70,7 +70,7 @@ export interface ResolvedCategory {
 
 export interface FactItem { key: string; val: string; citation?: string; }
 export interface WarningItem { text: string; citation?: string; }
-export interface NewsItem { date: string; title: string; desc: string; citation?: string; }
+export interface NewsItem { date: string; title: string; desc: string; url?: string; source?: string; citation?: string; }
 
 export interface ProviderProfile {
   description: string;
@@ -107,6 +107,7 @@ export interface Offering {
   lastVerified: string;
   summary?: string;
   aboutContent?: string[];
+  newsList?: NewsItem[];
   attributes: Record<string, AttrValue>;
   variants?: Variant[];
   cities?: string[];
