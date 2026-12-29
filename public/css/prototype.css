@@ -1097,6 +1097,14 @@ textarea.input { min-height: 120px; resize: vertical; line-height: 1.5; }
   border-color: #FF5A0A;
 }
 
+.tv-hide-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.tv-hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 .brand-tabs-nav {
   display: flex;
   align-items: center;
